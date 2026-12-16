@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'">
+<title>Anonimizzatore Dati Studenti</title>
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2433;--mute:#5b6577;--line:#dde2ea;--pri:#2457c5;--pri2:#1b438f;--ok:#1e7d4f;--warn:#a45a00;--err:#b42318;--soft:#eef3fc}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:#17223b;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  header .sp{flex:1}
+  header .st{font-size:13px;opacity:.85}
+  main{max-width:1000px;margin:24px auto;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
+  .card h2{font-size:17px;margin:0 0 12px}
+  .card h3{font-size:15px;margin:16px 0 8px}
+  label{display:block;font-weight:600;margin:10px 0 4px}
+  input[type=password],input[type=text],textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}
+  textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+  button{font:inherit;border:0;border-radius:7px;padding:9px 16px;background:var(--pri);color:#fff;cursor:pointer;font-weight:600}
+  button:hover{background:var(--pri2)}
+  button.sec{background:#e7ebf2;color:var(--ink)}
+  button.sec:hover{background:#d8deea}
+  button.danger{background:#fbe9e7;color:var(--err)}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .tabs{display:flex;gap:4px;margin-bottom:-1px}
+  .tab{background:transparent;color:var(--mute);border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;padding:9px 16px}
+  .tab:hover{background:#e7ebf2}
+  .tab.on{background:var(--card);color:var(--ink);border-color:var(--line)}
+  .tabwrap{border-top:1px solid var(--line);padding-top:18px}
+  .drop{border:2px dashed #b8c3d6;border-radius:10px;padding:22px;text-align:center;color:var(--mute);background:#fafbfd;cursor:pointer}
+  .drop.over{border-color:var(--pri);background:var(--soft)}
+  .drop b{color:var(--ink)}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 16px;margin:10px 0}
+  .opts label{font-weight:400;margin:2px 0;display:flex;gap:8px;align-items:center}
+  .msg{padding:10px 12px;border-radius:7px;margin:10px 0;font-size:14px}
+  .msg.ok{background:#e6f4ec;color:var(--ok)}
+  .msg.warn{background:#fff4e2;color:var(--warn)}
+  .msg.err{background:#fdecea;color:var(--err)}
+  .msg.info{background:var(--soft);color:#24406f}
+  pre.prev{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;max-height:340px;overflow:auto;white-space:pre-wrap;font-size:12.5px}
+  table.t{border-collapse:collapse;width:100%;font-size:14px}
+  table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+  table.t th{color:var(--mute);font-weight:600}
+  code,.mono{font-family:ui-monospace,Consolas,monospace}
+  .muted{color:var(--mute);font-size:13px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+  .stat{background:var(--soft);border-radius:8px;padding:6px 12px;font-size:13px}
+  .stat b{font-size:16px;margin-right:4px}
+  .hidden{display:none!important}
+  ul.rep{margin:6px 0;padding-left:20px;font-size:14px}
+  .login{max-width:440px;margin:60px auto}
+  .chip{display:inline-block;background:#e7ebf2;border-radius:20px;padding:1px 9px;font-size:12px;margin:1px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔒 Anonimizzatore Dati Studenti</h1>
+  <div class="sp"></div>
+  <div class="st" id="hdrStatus">Bloccato</div>
+  <button class="sec hidden" id="btnLock">Esci</button>
+</header>
+
+<main>
+<!-- ============ LOGIN ============ -->
+<section id="vLogin" class="login">
+  <div class="card">
+    <h2>Accesso</h2>
+    <p class="muted">La password genera la chiave segreta che trasforma i dati e cifra l'archivio delle corrispondenze. Non viene salvata da nessuna parte: se la perdi, i documenti anonimizzati non potranno più essere ripristinati.</p>
+    <label for="pw">Password</label>
+    <input type="password" id="pw" autocomplete="current-password">
+    <div id="newVaultBox" class="hidden">
+      <div class="msg warn">Nessun archivio associato a questa password su questo computer.<br>Se è il <b>primo accesso</b>, ripeti la password per creare un nuovo archivio. Se hai già un archivio, la password è <b>errata</b>.</div>
+      <label for="pw2">Ripeti password</label>
+      <input type="password" id="pw2" autocomplete="new-password">
+    </div>
+    <div id="loginMsg"></div>
+    <div class="row" style="margin-top:14px">
+      <button id="btnLogin">Accedi</button>
+      <button class="sec hidden" id="btnCreate">Crea nuovo archivio</button>
+      <span class="sp"></span>
+      <button class="sec" id="btnImportLogin" title="Ripristina un archivio salvato da un altro computer">Importa backup…</button>
+      <input type="file" id="fImportLogin" accept=".json" class="hidden">
+    </div>
+  </div>
+  <p class="muted" style="text-align:center">Tutto avviene in locale nel browser: nessun dato viene inviato in rete.</p>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="vApp" class="hidden">
+  <div class="tabs">
+    <button class="tab on" data-tab="anon">1 · Anonimizza</button>
+    <button class="tab" data-tab="deanon">2 · De-anonimizza</button>
+    <button class="tab" data-tab="vault">Archivio</button>
+    <button class="tab" data-tab="help">Guida</button>
+  </div>
+  <div class="tabwrap">
+
+  <!-- ---- ANONIMIZZA ---- -->
+  <div id="tab-anon">
+    <div class="card">
+      <h2>Documento con dati in chiaro</h2>
+      <div class="drop" id="dropAnon"><b>Trascina qui un file</b> o clicca per sceglierlo<br><span class="muted">.xlsx · .docx · .csv · .txt · .md</span></div>
+      <input type="file" id="fAnon" accept=".xlsx,.docx,.csv,.txt,.md,.tsv" class="hidden">
+      <div id="anonFileName" class="muted" style="margin-top:6px"></div>
+      <label for="taAnonText">…oppure incolla del testo</label>
+      <textarea id="taAnonText" placeholder="Testo libero da anonimizzare"></textarea>
+      <label for="taRoster">Nominativi da cercare in più (facoltativo)</label>
+      <textarea id="taRoster" placeholder="Uno per riga. Formati: «Cognome;Nome» oppure «Nome Cognome»&#10;Rossi;Mario&#10;Bianchi;Giulia Maria"></textarea>
+      <div class="muted">Nei file Excel/Word le colonne con intestazione Nome, Cognome, Studente, Alunno, Nominativo… vengono riconosciute automaticamente. Tutti gli studenti già presenti in archivio vengono comunque cercati.</div>
+      <h3>Opzioni</h3>
+      <div class="opts">
+        <label><input type="checkbox" id="oDates" checked> Date: rumore casuale ±2 giorni</label>
+        <label><input type="checkbox" id="oLone" checked> Anche nomi/cognomi citati da soli</label>
+        <label><input type="checkbox" id="oCf" checked> Codici fiscali</label>
+        <label><input type="checkbox" id="oEmail" checked> Indirizzi e-mail</label>
+        <label><input type="checkbox" id="oPhone" checked> Numeri di telefono</label>
+      </div>
+      <button id="btnAnon">Anonimizza</button>
+      <div id="anonMsg"></div>
+    </div>
+
+    <div class="card hidden" id="anonRes">
+      <h2>Risultato</h2>
+      <div class="stats" id="anonStats"></div>
+      <ul class="rep" id="anonReport"></ul>
+      <div id="anonWarn"></div>
+      <div class="row" style="margin:10px 0">
+        <button id="btnAnonDl">Scarica documento anonimizzato</button>
+        <button class="sec" id="btnAnonCopy">Copia testo</button>
+      </div>
+      <h3>Anteprima (controlla che non resti nulla di identificativo)</h3>
+      <pre class="prev" id="anonPrev"></pre>
+      <h3>Istruzioni consigliate da dare all'LLM</h3>
+      <pre class="prev" id="llmPrompt" style="background:#1e293b"></pre>
+      <button class="sec" id="btnPromptCopy">Copia istruzioni</button>
+    </div>
+  </div>
+
+  <!-- ---- DE-ANONIMIZZA ---- -->
+  <div id="tab-deanon" class="hidden">
+    <div class="card">
+      <h2>Risultato dell'LLM da ripristinare</h2>
+      <div class="drop" id="dropDe"><b>Trascina qui un file</b> o clicca per sceglierlo<br><span class="muted">.xlsx · .docx · .csv · .txt · .md · .json · .html</span></div>
+      <input type="file" id="fDe" accept=".xlsx,.docx,.csv,.txt,.md,.tsv,.json,.html,.htm" class="hidden">
+      <div id="deFileName" class="muted" style="margin-top:6px"></div>
+      <label for="taDeText">…oppure incolla la risposta dell'LLM</label>
+      <textarea id="taDeText" placeholder="Incolla qui il testo contenente i codici STU-XXXXXX"></textarea>
+      <div class="opts">
+        <label><input type="checkbox" id="oDeDates" checked> Ripristina le date originali</label>
+      </div>
+      <button id="btnDe">De-anonimizza</button>
+      <div id="deMsg"></div>
+    </div>
+    <div class="card hidden" id="deRes">
+      <h2>Documento ripristinato</h2>
+      <div class="stats" id="deStats"></div>
+      <div id="deWarn"></div>
+      <div class="row" style="margin:10px 0">
+        <button id="btnDeDl">Scarica documento</button>
+        <button class="sec" id="btnDeCopy">Copia testo</button>
+      </div>
+      <pre class="prev" id="dePrev"></pre>
+    </div>
+  </div>
+
+  <!-- ---- ARCHIVIO ---- -->
+  <div id="tab-vault" class="hidden">
+    <div class="card">
+      <h2>Archivio corrispondenze <span class="muted" id="vaultCount"></span></h2>
+      <p class="muted">L'archivio è cifrato con la tua password (AES-256) e salvato solo in questo browser. Fai un backup per usarlo su un altro computer o per non perderlo se cancelli i dati del browser.</p>
+      <div class="row">
+        <button class="sec" id="btnExport">Esporta backup cifrato</button>
+        <button class="sec" id="btnImport">Importa / unisci backup</button>
+        <input type="file" id="fImport" accept=".json" class="hidden">
+        <span class="sp" style="flex:1"></span>
+        <button class="danger" id="btnWipe">Elimina archivio da questo browser</button>
+      </div>
+      <div id="vaultMsg"></div>
+      <h3>Aggiungi studente</h3>
+      <div class="row">
+        <input type="text" id="addLast" placeholder="Cognome" style="flex:1;min-width:150px">
+        <input type="text" id="addFirst" placeholder="Nome" style="flex:1;min-width:150px">
+        <button id="btnAdd">Aggiungi</button>
+      </div>
+      <h3>Elenco</h3>
+      <input type="text" id="vaultFilter" placeholder="Cerca per nome o codice…">
+      <div style="max-height:460px;overflow:auto;margin-top:8px">
+        <table class="t"><thead><tr><th>Codice</th><th>Valore originale</th><th>Tipo</th><th></th></tr></thead><tbody id="vaultBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- GUIDA ---- -->
+  <div id="tab-help" class="hidden">
+    <div class="card">
+      <h2>Come funziona</h2>
+      <ol>
+        <li><b>Accedi</b> sempre con la stessa password: da essa derivano i codici, lo spostamento delle date e la cifratura dell'archivio.</li>
+        <li><b>Anonimizza</b>: carica l'Excel/Word con i dati in chiaro. Il programma:
+          <ul>
+            <li>sostituisce ogni studente con un codice <code>STU-XXXXXX</code> (sempre lo stesso per lo stesso studente, a parità di password);</li>
+            <li>sposta ogni data di 1 o 2 giorni avanti o indietro, in modo pseudo-casuale ma reversibile;</li>
+            <li>sostituisce codici fiscali (<code>CF-</code>), e-mail (<code>MAIL-</code>), telefoni (<code>TEL-</code>); un nome isolato condiviso da più studenti diventa <code>NOM-</code>.</li>
+          </ul>
+        </li>
+        <li>Controlla l'<b>anteprima</b> e gli eventuali avvisi, scarica il file e caricalo nell'LLM insieme alle istruzioni consigliate.</li>
+        <li><b>De-anonimizza</b>: carica (o incolla) la risposta dell'LLM: i codici tornano nomi e le date tornano quelle originali.</li>
+      </ol>
+      <h3>Consigli e limiti</h3>
+      <ul>
+        <li>Conviene caricare per primo l'<b>elenco della classe</b> (Excel con colonne Cognome/Nome): da quel momento gli studenti vengono riconosciuti in qualunque documento, anche nel testo libero.</li>
+        <li>I nomi nel testo libero vengono trovati solo se lo studente è in archivio o nell'elenco aggiuntivo. Controlla sempre l'anteprima.</li>
+        <li>Le date sono interpretate nel formato italiano (gg/mm/aaaa, gg-mm-aaaa, aaaa-mm-gg, «12 marzo 2025») e le date-cella di Excel.</li>
+        <li>In de-anonimizzazione tutte le date vengono riportate indietro: se l'LLM scrive date nuove (es. scadenze calcolate da lui) anche quelle verranno spostate di ±2 giorni. In quel caso disattiva «Ripristina le date».</li>
+        <li>Calcoli fatti dall'LLM su intervalli tra date possono avere un errore fino a 4 giorni.</li>
+        <li>Altri dati sensibili (indirizzi, nomi dei genitori in testo libero, diagnosi…) non vengono rimossi automaticamente: aggiungili all'elenco o eliminali prima.</li>
+        <li>Immagini, grafici e caselle di testo particolari dei documenti non vengono elaborati.</li>
+        <li>La sessione si blocca dopo 20 minuti di inattività.</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</section>
+</main>
+
+<!--JSZIP-->
+<script>
+"use strict";
+/* =====================================================================
+   Crittografia: SHA-256 / HMAC sincroni (per i codici e le date),
+   PBKDF2 + AES-GCM tramite WebCrypto (per la chiave e l'archivio)
+   ===================================================================== */
+const SHA_K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256(msg){
+  const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const l=msg.length, n=((l+9+63)>>6)<<6, p=new Uint8Array(n);
+  p.set(msg); p[l]=0x80;
+  const dv=new DataView(p.buffer);
+  dv.setUint32(n-8,Math.floor(l/0x20000000)); dv.setUint32(n-4,(l<<3)>>>0);
+  const w=new Uint32Array(64);
+  for(let i=0;i<n;i+=64){
+    for(let t=0;t<16;t++) w[t]=dv.getUint32(i+t*4);
+    for(let t=16;t<64;t++){
+      const x=w[t-15], y=w[t-2];
+      const s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3);
+      const s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)>>>0;
+    }
+    let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let t=0;t<64;t++){
+      const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+      const t1=(h+S1+((e&f)^(~e&g))+SHA_K[t]+w[t])>>>0;
+      const S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+      const t2=(S0+((a&b)^(a&c)^(b&c)))>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    H[0]+=a;H[1]+=b;H[2]+=c;H[3]+=d;H[4]+=e;H[5]+=f;H[6]+=g;H[7]+=h;
+  }
+  const out=new Uint8Array(32), ov=new DataView(out.buffer);
+  for(let i=0;i<8;i++) ov.setUint32(i*4,H[i]);
+  return out;
+}
+function hmac(key,msg){
+  const k=new Uint8Array(64); k.set(key.length>64?sha256(key):key);
+  const ip=new Uint8Array(64+msg.length), op=new Uint8Array(96);
+  for(let i=0;i<64;i++){ip[i]=k[i]^0x36;op[i]=k[i]^0x5c;}
+  ip.set(msg,64); op.set(sha256(ip),64);
+  return sha256(op);
+}
+const enc=new TextEncoder(), dec=new TextDecoder();
+const utf8=s=>enc.encode(s);
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+const b64=b=>{let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+const APP_SALT="AnonimizzatoreStudenti/v1/chiave-di-trasformazione";
+const PBKDF2_ITER=600000;
+let K1=null;      // chiave HMAC per codici e date
+let AESK=null;    // chiave AES-GCM per l'archivio
+let VID=null;     // identificativo archivio (derivato dalla password)
+const LS_PREFIX="anonstud.vault.";
+
+async function deriveKeys(pw){
+  const base=await crypto.subtle.importKey("raw",utf8(pw),"PBKDF2",false,["deriveBits"]);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:utf8(APP_SALT),iterations:PBKDF2_ITER,hash:"SHA-256"},base,512));
+  const k1=bits.slice(0,32);
+  const aes=await crypto.subtle.importKey("raw",bits.slice(32),"AES-GCM",false,["encrypt","decrypt"]);
+  bits.fill(0);
+  return {k1,aes,vid:hex(hmac(k1,utf8("vault-id"))).slice(0,24)};
+}
+async function encryptVault(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:utf8(VID)},AESK,utf8(JSON.stringify(obj))));
+  return {iv:b64(iv),ct:b64(ct)};
+}
+async function decryptVault(rec,aes=AESK,vid=VID){
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(rec.iv),additionalData:utf8(vid)},aes,unb64(rec.ct));
+  return JSON.parse(dec.decode(pt));
+}
+
+/* =====================================================================
+   Archivio (vault)
+   ===================================================================== */
+let vault=null, idx=null, matchers=null;
+function emptyVault(){return {v:1,created:new Date().toISOString(),persons:{},tokens:{},items:{}};}
+function reindex(){
+  idx={personByKey:new Map(),tokenByKey:new Map(),itemByKey:new Map()};
+  for(const [c,p] of Object.entries(vault.persons)) idx.personByKey.set(p.key,c);
+  for(const [c,t] of Object.entries(vault.tokens)) idx.tokenByKey.set(t.key,c);
+  for(const [c,it] of Object.entries(vault.items)) idx.itemByKey.set(it.type+"|"+it.key,c);
+  matchers=null;
+}
+async function saveVault(){
+  const rec=await encryptVault(vault);
+  localStorage.setItem(LS_PREFIX+VID,JSON.stringify(rec));
+  updateHeader();
+}
+
+const ALPH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function codeFrom(prefix,label){
+  const h=hmac(K1,utf8(prefix+"|"+label));
+  let acc=0,bits=0,i=0,out="";
+  while(out.length<6){acc=((acc<<8)|h[i++])&0xffff;bits+=8;while(bits>=5&&out.length<6){bits-=5;out+=ALPH[(acc>>bits)&31];}}
+  return prefix+"-"+out;
+}
+function allocCode(prefix,label){
+  for(let i=0;;i++){
+    const c=codeFrom(prefix,i?label+"#"+i:label);
+    if(!vault.persons[c]&&!vault.tokens[c]&&!vault.items[c]) return c;
+  }
+}
+const normSp=s=>s.normalize("NFC").replace(/[’`´]/g,"'").replace(/\s+/g," ").trim();
+const tokensOf=s=>normSp(s).split(/[\s,_]+/).filter(Boolean);
+const lowTok=t=>t.toLowerCase();
+
+function personCode(p){
+  const first=p.first?normSp(p.first):"", last=p.last?normSp(p.last):"", full=p.full?normSp(p.full):"";
+  const toks=(first&&last)?[...tokensOf(last),...tokensOf(first)]:tokensOf(full||first||last);
+  if(!toks.length) return null;
+  const key=toks.map(lowTok).sort().join(" ");
+  let code=idx.personByKey.get(key);
+  if(code){
+    const ex=vault.persons[code];
+    if(first&&last&&!ex.first){ex.first=first;ex.last=last;ex.display=last+" "+first;delete ex.full;matchers=null;}
+    return code;
+  }
+  code=allocCode("STU",key);
+  vault.persons[code]=(first&&last)?{key,first,last,display:last+" "+first}:{key,full:full||first||last,display:full||first||last};
+  idx.personByKey.set(key,code); matchers=null; VAULT_DIRTY=true;
+  return code;
+}
+function tokenCode(unit){
+  const key=tokensOf(unit).map(lowTok).join(" ");
+  let c=idx.tokenByKey.get(key); if(c) return c;
+  c=allocCode("NOM",key); vault.tokens[c]={key,value:normSp(unit)}; idx.tokenByKey.set(key,c); VAULT_DIRTY=true; return c;
+}
+function itemCode(type,value){
+  const key=type==="MAIL"?value.toLowerCase():value.replace(/[\s.\-]/g,"").toUpperCase();
+  let c=idx.itemByKey.get(type+"|"+key); if(c) return c;
+  c=allocCode(type,key); vault.items[c]={type,key,value}; idx.itemByKey.set(type+"|"+key,c); VAULT_DIRTY=true; return c;
+}
+let VAULT_DIRTY=false;
+
+/* =====================================================================
+   Riconoscimento nomi
+   ===================================================================== */
+const STOP=new Set(["de","di","del","dei","dal","della","delle","degli","dalla","da","la","lo","le","li","van","von","der","den","dos","das","mac","san","santa","santo","st","the","and"]);
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/'/g,"['’]");
+const B="(?<![\\p{L}\\p{N}])", A="(?![\\p{L}\\p{N}])";
+function buildMatchers(){
+  const fullMap=new Map(), lone=new Map();
+  const addLone=(unit,code)=>{
+    const k=tokensOf(unit).map(lowTok).join(" "); if(!k) return;
+    if(!lone.has(k)) lone.set(k,{codes:new Set(),form:normSp(unit)});
+    lone.get(k).codes.add(code);
+  };
+  for(const [code,p] of Object.entries(vault.persons)){
+    const variants=[];
+    if(p.first&&p.last){
+      const F=tokensOf(p.first), L=tokensOf(p.last);
+      variants.push([...L,...F],[...F,...L]);
+      if(F.length>1) for(const f of F) if(f.length>=3&&!STOP.has(lowTok(f))) variants.push([...L,f],[f,...L]);
+      if(L.length>1) addLone(p.last,code);
+      if(F.length>1) addLone(p.first,code);
+    }else{
+      const T=tokensOf(p.full);
+      for(let r=0;r<T.length;r++) variants.push([...T.slice(r),...T.slice(0,r)]);
+    }
+    for(const v of variants) if(v.length>1) fullMap.set(v.map(lowTok).join(" "),code);
+    const allT=p.first?[...tokensOf(p.last),...tokensOf(p.first)]:tokensOf(p.full);
+    for(const t of allT) if(t.replace(/['.]/g,"").length>=3&&!STOP.has(lowTok(t))) addLone(t,code);
+    if(allT.length===1) addLone(allT[0],code);
+  }
+  const mk=(keys,sep)=>{
+    if(!keys.length) return null;
+    keys.sort((a,b)=>b.length-a.length);
+    return new RegExp(B+"(?:"+keys.map(k=>k.split(" ").map(escRe).join(sep)).join("|")+")"+A,"giu");
+  };
+  matchers={
+    fullMap, lone,
+    fullRe:mk([...fullMap.keys()],"[\\s,_]+"),
+    loneRe:mk([...lone.keys()],"[\\s_]+")
+  };
+}
+const normMatch=s=>normSp(s).toLowerCase().split(/[\s,_]+/).filter(Boolean).join(" ");
+
+/* =====================================================================
+   Date: permutazione a blocchi di 5 giorni, ogni data si sposta di ±1/±2
+   (biiettiva => reversibile con la sola password)
+   ===================================================================== */
+const PERM5=(()=>{const out=[];const rec=(p,u)=>{if(p.length===5){out.push(p.slice());return;}for(let v=0;v<5;v++){const i=p.length;if(u[v]||v===i||Math.abs(v-i)>2)continue;u[v]=1;p.push(v);rec(p,u);p.pop();u[v]=0;}};rec([],[]);return out;})();
+const permCache=new Map();
+function blockPerm(k){
+  let p=permCache.get(k); if(p) return p;
+  const h=hmac(K1,utf8("date-block|"+k));
+  p=PERM5[((h[0]<<8)|h[1])%PERM5.length]; permCache.set(k,p); return p;
+}
+function shiftDay(d){const k=Math.floor(d/5),i=d-5*k;return 5*k+blockPerm(k)[i];}
+function unshiftDay(d){const k=Math.floor(d/5),i=d-5*k;return 5*k+blockPerm(k).indexOf(i);}
+function dayNum(y,m,d){
+  if(m<1||m>12||d<1||d>31||y<1800||y>2200) return null;
+  const t=Date.UTC(y,m-1,d), dt=new Date(t);
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d) return null;
+  return Math.round(t/864e5);
+}
+function fromDay(n){const dt=new Date(n*864e5);return [dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate()];}
+const pad=(n,w)=>String(n).padStart(w,"0");
+const MONTHS=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+function caseLike(src,word){
+  if(src===src.toUpperCase()) return word.toUpperCase();
+  if(src[0]===src[0].toUpperCase()) return word[0].toUpperCase()+word.slice(1);
+  return word;
+}
+
+/* =====================================================================
+   Motore di sostituzione sul testo
+   ===================================================================== */
+const RE_EMAIL=/(?<![A-Za-z0-9._%+\-])[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}(?![A-Za-z0-9])/g;
+const RE_CF=/(?<![A-Za-z0-9])[A-Za-z]{6}[0-9LMNPQRSTUVlmnpqrstuv]{2}[ABCDEHLMPRSTabcdehlmprst][0-9LMNPQRSTUVlmnpqrstuv]{2}[A-Za-z][0-9LMNPQRSTUVlmnpqrstuv]{3}[A-Za-z](?![A-Za-z0-9])/g;
+const RE_PHONE=/(?<![\d+])(?:(?:\+|00)39[\s.\-]?)?(?:3\d{2}[\s.\-]?\d{3}[\s.\-]?\d{3,4}|0\d{1,3}[\s.\-]?\d{3,4}[\s.\-]?\d{3,4})(?![\d])/g;
+const RE_DMY=/(?<![\d\/\-])(?<!\d\.)(\d{1,2})([\/.\-])(\d{1,2})\2(\d{4}|\d{2})(?![\d\/\-])(?!\.\d)/g;
+const RE_ISO=/(?<![\d\-\/])(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/g;
+const RE_TXTDATE=new RegExp("(?<![\\p{L}\\p{N}])(\\d{1,2})(°|º)?(\\s+)("+MONTHS.join("|")+")(\\s+)(\\d{4})(?!\\d)","giu");
+const RE_CODE=/(?<![A-Za-z0-9])(STU|NOM|CF|MAIL|TEL)-([A-HJ-NP-Za-hj-np-z2-9]{6})(?![A-Za-z0-9])/gi;
+const RE_CODE_ANCH=/^(STU|NOM|CF|MAIL|TEL)-[A-HJ-NP-Z2-9]{6}$/i;
+
+let OPT={};
+let ST={};
+function resetStats(){ST={names:0,lone:0,dates:0,cf:0,email:0,phone:0,restored:0,unknown:new Set(),datesBack:0};}
+
+function dateFns(dir){
+  const mv=dir==="anon"?shiftDay:unshiftDay;
+  const bump=()=>{dir==="anon"?ST.dates++:ST.datesBack++;};
+  return {
+    dmy:m=>{
+      const [,a,sep,b,yy]=m;
+      if(yy.length===2&&sep!=="/") return null;
+      const A_=+a,B_=+b; let d,mo,mdy=false;
+      if(A_>12&&B_<=12){d=A_;mo=B_;} else if(B_>12&&A_<=12){mo=A_;d=B_;mdy=true;} else {d=A_;mo=B_;}
+      let y=+yy; if(yy.length===2) y=y<50?2000+y:1900+y;
+      const n=dayNum(y,mo,d); if(n===null) return null;
+      const [Y,M,D]=fromDay(mv(n)); bump();
+      const ys=yy.length===2?pad(Y%100,2):String(Y);
+      const ds=pad(D,mdy?b.length:a.length), ms=pad(M,mdy?a.length:b.length);
+      return (mdy?ms+sep+ds:ds+sep+ms)+sep+ys;
+    },
+    iso:m=>{
+      const [,y,mo,d]=m; const n=dayNum(+y,+mo,+d); if(n===null) return null;
+      const [Y,M,D]=fromDay(mv(n)); bump();
+      return Y+"-"+pad(M,mo.length)+"-"+pad(D,d.length);
+    },
+    txt:m=>{
+      const [,d,deg,s1,mon,s2,y]=m; const mo=MONTHS.indexOf(mon.toLowerCase())+1;
+      const n=dayNum(+y,mo,+d); if(n===null) return null;
+      const [Y,M,D]=fromDay(mv(n)); bump();
+      return pad(D,d.length)+(D===1?(deg||""):"")+s1+caseLike(mon,MONTHS[M-1])+s2+Y;
+    }
+  };
+}
+
+function findReplacements(text,mode){
+  const cands=[];
+  const add=(re,prio,fn)=>{
+    if(!re) return; re.lastIndex=0; let m;
+    while((m=re.exec(text))){ if(!m[0].length){re.lastIndex++;continue;} cands.push({s:m.index,e:m.index+m[0].length,prio,m,fn}); }
+  };
+  if(mode==="anon"){
+    if(!matchers) buildMatchers();
+    if(OPT.email) add(RE_EMAIL,0,m=>{ST.email++;return itemCode("MAIL",m[0]);});
+    if(OPT.cf) add(RE_CF,1,m=>{ST.cf++;return itemCode("CF",m[0]);});
+    if(OPT.dates){const f=dateFns("anon");add(RE_TXTDATE,2,f.txt);add(RE_ISO,2,f.iso);add(RE_DMY,2,f.dmy);}
+    if(OPT.phone) add(RE_PHONE,3,m=>{ if(m[0].replace(/\D/g,"").length<9) return null; ST.phone++; return itemCode("TEL",m[0]);});
+    add(matchers.fullRe,4,m=>{const c=matchers.fullMap.get(normMatch(m[0]));if(!c)return null;ST.names++;return c;});
+    if(OPT.lone) add(matchers.loneRe,5,m=>{
+      const t=m[0]; const ch=t[0];
+      if(ch===ch.toLowerCase()) return null;           // solo se inizia con maiuscola
+      const L=matchers.lone.get(normMatch(t)); if(!L) return null;
+      ST.lone++;
+      return L.codes.size===1?[...L.codes][0]:tokenCode(L.form);
+    });
+  }else{
+    add(RE_CODE,0,m=>{
+      const c=(m[1]+"-"+m[2]).toUpperCase();
+      const p=vault.persons[c]; if(p){ST.restored++;return p.display;}
+      const t=vault.tokens[c]; if(t){ST.restored++;return t.value;}
+      const it=vault.items[c]; if(it){ST.restored++;return it.value;}
+      ST.unknown.add(c); return null;
+    });
+    if(OPT.restoreDates){const f=dateFns("deanon");add(RE_TXTDATE,2,f.txt);add(RE_ISO,2,f.iso);add(RE_DMY,2,f.dmy);}
+  }
+  cands.sort((x,y)=>x.s-y.s||(y.e-y.s)-(x.e-x.s)||x.prio-y.prio);
+  const out=[]; let end=0;
+  for(const c of cands){
+    if(c.s<end) continue;
+    const r=c.fn(c.m); if(r==null) continue;
+    const prev=out[out.length-1];
+    // "STU-X STU-X" (nome e cognome trovati separatamente) -> un solo codice
+    if(mode==="anon"&&prev&&prev.text===r&&/^STU-/.test(r)&&/^[\s,]*$/.test(text.slice(prev.e,c.s))) prev.e=c.e;
+    else out.push({s:c.s,e:c.e,text:r});
+    end=c.e;
+  }
+  return out;
+}
+function transformText(text,mode){
+  if(!text) return text;
+  const reps=findReplacements(text,mode); if(!reps.length) return text;
+  let out="",last=0;
+  for(const r of reps){out+=text.slice(last,r.s)+r.text;last=r.e;}
+  return out+text.slice(last);
+}
+
+/* =====================================================================
+   XML (docx/xlsx): sostituzione consapevole dei "run" di formattazione
+   ===================================================================== */
+const XML_NS="http://www.w3.org/XML/1998/namespace";
+function parseXml(s){
+  const d=new DOMParser().parseFromString(s,"application/xml");
+  if(d.getElementsByTagName("parsererror").length) throw new Error("XML non valido nel documento");
+  return d;
+}
+function serXml(d){
+  let s=new XMLSerializer().serializeToString(d);
+  if(!s.startsWith("<?xml")) s='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+s;
+  return s;
+}
+function groupSegments(doc,ns,containerLocal,textL,breakL,exclL){
+  const groups=new Map();
+  for(const el of doc.getElementsByTagNameNS(ns,"*")){
+    const ln=el.localName, isT=textL.has(ln), isB=breakL.has(ln);
+    if(!isT&&!isB) continue;
+    let p=el.parentNode, cont=null;
+    while(p&&p.nodeType===1){
+      if(exclL.has(p.localName)) {cont=null;break;}
+      if(p.localName===containerLocal&&p.namespaceURI===ns){cont=p;break;}
+      p=p.parentNode;
+    }
+    if(!cont) continue;
+    if(!groups.has(cont)) groups.set(cont,[]);
+    groups.get(cont).push(isT?{node:el,text:el.textContent}:{node:null,text:"\n"});
+  }
+  return groups;
+}
+function applySegments(segs,mode){
+  let full="";
+  for(const s of segs){s.start=full.length;full+=s.text;s.end=full.length;}
+  if(!/\S/.test(full)) return;
+  const reps=findReplacements(full,mode); if(!reps.length) return;
+  const texts=segs.map(s=>s.text), changed=new Set();
+  for(let r=reps.length-1;r>=0;r--){
+    const rep=reps[r]; let placed=false;
+    for(let i=0;i<segs.length;i++){
+      const sg=segs[i];
+      if(sg.end<=rep.s||sg.start>=rep.e||!sg.node) continue;
+      const ls=Math.max(rep.s,sg.start)-sg.start, le=Math.min(rep.e,sg.end)-sg.start;
+      texts[i]=texts[i].slice(0,ls)+(placed?"":rep.text)+texts[i].slice(le);
+      placed=true; changed.add(i);
+    }
+  }
+  for(const i of changed){
+    segs[i].node.textContent=texts[i];
+    segs[i].node.setAttributeNS(XML_NS,"xml:space","preserve");
+  }
+}
+function processContainers(doc,ns,containerLocal,textL,breakL,exclL,mode){
+  for(const segs of groupSegments(doc,ns,containerLocal,textL,breakL,exclL).values()) applySegments(segs,mode);
+}
+function containerTexts(doc,ns,containerLocal,textL,breakL,exclL){
+  const out=[];
+  for(const segs of groupSegments(doc,ns,containerLocal,textL,breakL,exclL).values()) out.push(segs.map(s=>s.text).join(""));
+  return out;
+}
+function processLeaves(doc,mode){
+  for(const el of [...doc.getElementsByTagName("*")]){
+    if(el.children.length===0&&el.textContent){
+      const t=transformText(el.textContent,mode);
+      if(t!==el.textContent) el.textContent=t;
+    }
+  }
+}
+const kids=(el,ln)=>[...el.children].filter(c=>c.localName===ln);
+const kid=(el,ln)=>{for(const c of el.children) if(c.localName===ln) return c; return null;};
+
+/* ---------- riconoscimento colonne nominativi ---------- */
+const stripAcc=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const NONPERSON=/\b(corso|materia|classe|scuola|attivita|progetto|gruppo|istituto|file|foglio|prodotto|sezione|plesso|indirizzo|disciplina|insegnamento|laboratorio|modulo|utente|account|squadra|libro|testo|evento|uscita|documento|campo|colonna)\b/;
+function classifyHeader(h){
+  const n=stripAcc(String(h||"")).toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+  if(!n||n.length>40||NONPERSON.test(n)) return null;
+  if(/\bcognome\b/.test(n)&&/\bnome\b/.test(n)) return "full";
+  if(/\b(cognome|cognomi|surname|lastname|last name|family name)\b/.test(n)) return "last";
+  if(/\b(nome|nomi|first name|firstname|given name)\b/.test(n)) return "first";
+  if(/\b(nominativo|nominativi|studente|studentessa|studenti|alunno|alunna|alunni|allievo|allieva|allievi|student|pupil|name|full name)\b/.test(n)) return "full";
+  return null;
+}
+function cleanName(t){
+  t=normSp(String(t||""));
+  if(!t||t.length>80||!/\p{L}/u.test(t)||RE_CODE_ANCH.test(t)||/^[\d\s.,\/\-]+$/.test(t)) return "";
+  return t;
+}
+/* rows: Array<Map<col,{text,el}>>  -> [{el,code}] */
+function rosterFromRows(rows,label,report){
+  let hdr=-1, roles=null;
+  for(let i=0;i<Math.min(rows.length,15);i++){
+    const rl=new Map();
+    for(const [col,cell] of rows[i]){const r=classifyHeader(cell.text); if(r) rl.set(col,r);}
+    if(rl.size){hdr=i;roles=rl;break;}
+  }
+  if(hdr<0) return [];
+  const by=r=>[...roles].filter(([,x])=>x===r).map(([c])=>c).sort((a,b)=>a-b);
+  const firsts=by("first"), lasts=by("last"), fulls=by("full");
+  const n=Math.min(firsts.length,lasts.length), pairs=[], singles=[...fulls,...firsts.slice(n),...lasts.slice(n)];
+  for(let i=0;i<n;i++) pairs.push([firsts[i],lasts[i]]);
+  const assigns=[], people=new Set();
+  for(let r=hdr+1;r<rows.length;r++){
+    const row=rows[r];
+    for(const [fc,lc] of pairs){
+      const f=row.get(fc), l=row.get(lc), ft=cleanName(f&&f.text), lt=cleanName(l&&l.text);
+      if(ft&&lt){const c=personCode({first:ft,last:lt});assigns.push({el:f.el,code:c},{el:l.el,code:c});people.add(c);}
+      else if(ft||lt){const c=personCode({full:ft||lt});assigns.push({el:(ft?f:l).el,code:c});people.add(c);}
+    }
+    for(const sc of singles){
+      const cell=row.get(sc), t=cleanName(cell&&cell.text);
+      if(t){const c=personCode({full:t});assigns.push({el:cell.el,code:c});people.add(c);}
+    }
+  }
+  const hdrNames=[...roles.keys()].map(c=>"«"+rows[hdr].get(c).text.trim()+"»").join(", ");
+  report.push(label+": colonne nominativi "+hdrNames+" → "+people.size+" persone");
+  return assigns;
+}
+
+/* =====================================================================
+   DOCX
+   ===================================================================== */
+const DOCX_PARTS=/^word\/(document|header\d*|footer\d*|footnotes|endnotes|comments)\.xml$/;
+async function processDocx(zip,mode,report){
+  const parts=Object.keys(zip.files).filter(p=>DOCX_PARTS.test(p));
+  if(!parts.includes("word/document.xml")) throw new Error("Il file non sembra un documento Word valido");
+  const docs={};
+  for(const p of parts) docs[p]=parseXml(await zip.file(p).async("string"));
+  const W=docs["word/document.xml"].documentElement.namespaceURI;
+  const T=new Set(["t","delText"]), BR=new Set(["tab","br","cr"]), NONE=new Set();
+  if(mode==="anon"){
+    let ti=0;
+    for(const p of parts){
+      for(const tbl of [...docs[p].getElementsByTagNameNS(W,"tbl")]){
+        ti++;
+        const rows=kids(tbl,"tr").map(tr=>{
+          const m=new Map(); kids(tr,"tc").forEach((tc,i)=>{
+            const txt=[...tc.getElementsByTagNameNS(W,"t")].map(t=>t.textContent).join("");
+            m.set(i,{text:txt,el:tc});
+          }); return m;
+        });
+        for(const a of rosterFromRows(rows,"Tabella "+ti,report)){
+          const ts=[...a.el.getElementsByTagNameNS(W,"t")];
+          if(!ts.length) continue;
+          ts.forEach((t,i)=>{t.textContent=i?"":a.code;});
+          ST.names++;
+        }
+      }
+    }
+  }
+  for(const p of parts){
+    processContainers(docs[p],W,"p",T,BR,NONE,mode);
+    zip.file(p,serXml(docs[p]));
+  }
+  // collegamenti mailto: nelle relazioni
+  for(const rp of Object.keys(zip.files).filter(p=>/^word\/_rels\/.*\.rels$/.test(p))){
+    const d=parseXml(await zip.file(rp).async("string")); let ch=false;
+    for(const rel of d.getElementsByTagName("Relationship")){
+      const tg=rel.getAttribute("Target")||"";
+      if(/^mailto:/i.test(tg)){const n=transformText(decodeURIComponent(tg),mode); if(n!==tg){rel.setAttribute("Target",n);ch=true;}}
+    }
+    if(ch) zip.file(rp,serXml(d));
+  }
+  await processMeta(zip,mode);
+  // testo per anteprima
+  const body=docs["word/document.xml"];
+  return containerTexts(body,W,"p",new Set(["t"]),new Set(["tab","br"]),NONE).join("\n");
+}
+async function processMeta(zip,mode){
+  for(const p of ["docProps/core.xml","docProps/app.xml"]){
+    const f=zip.file(p); if(!f) continue;
+    const d=parseXml(await f.async("string")); processLeaves(d,mode); zip.file(p,serXml(d));
+  }
+}
+
+/* =====================================================================
+   XLSX
+   ===================================================================== */
+const colIdx=r=>{let n=0;for(const ch of r.replace(/\d+/g,"").toUpperCase())n=n*26+ch.charCodeAt(0)-64;return n-1;};
+const colName=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+const BUILTIN_DATE=new Set([14,15,16,17,22,27,28,29,30,31,34,35,36,50,51,52,53,54,55,56,57,58]);
+async function dateStyles(zip){
+  const f=zip.file("xl/styles.xml"); const isDate=[];
+  if(!f) return isDate;
+  const d=parseXml(await f.async("string")), root=d.documentElement;
+  const custom=new Map();
+  const nf=kid(root,"numFmts");
+  if(nf) for(const n of kids(nf,"numFmt")) custom.set(+n.getAttribute("numFmtId"),n.getAttribute("formatCode")||"");
+  const cx=kid(root,"cellXfs");
+  if(cx) for(const xf of kids(cx,"xf")){
+    const id=+(xf.getAttribute("numFmtId")||0);
+    let dt=BUILTIN_DATE.has(id);
+    if(custom.has(id)){
+      const code=custom.get(id).replace(/"[^"]*"/g,"").replace(/\[[^\]]*\]/g,"").replace(/\\./g,"");
+      dt=/[dy]/i.test(code);
+    }
+    isDate.push(dt);
+  }
+  return isDate;
+}
+function cellText(c,sst){
+  const t=c.getAttribute("t"), v=kid(c,"v");
+  if(t==="s") return v?(sst[+v.textContent]||""):"";
+  if(t==="inlineStr"){const is=kid(c,"is");return is?[...is.getElementsByTagName("*")].filter(e=>e.localName==="t"&&e.parentNode.localName!=="rPh").map(e=>e.textContent).join(""):"";}
+  return v?v.textContent:"";
+}
+function sheetRows(doc,S,sst){
+  const rows=[];
+  for(const r of doc.getElementsByTagNameNS(S,"row")){
+    const m=new Map(); let last=-1;
+    for(const c of kids(r,"c")){
+      const ref=c.getAttribute("r"); const col=ref?colIdx(ref):last+1; last=col;
+      m.set(col,{text:cellText(c,sst),el:c});
+    }
+    rows.push(m);
+  }
+  return rows;
+}
+function siText(si){
+  return [...si.getElementsByTagName("*")].filter(e=>e.localName==="t"&&e.parentNode.localName!=="rPh").map(e=>e.textContent).join("");
+}
+async function listSheets(zip,wbDoc){
+  const relF=zip.file("xl/_rels/workbook.xml.rels"); const rels=new Map();
+  if(relF){const d=parseXml(await relF.async("string"));for(const r of d.getElementsByTagName("Relationship"))rels.set(r.getAttribute("Id"),r.getAttribute("Target"));}
+  const out=[];
+  for(const sh of wbDoc.getElementsByTagNameNS(wbDoc.documentElement.namespaceURI,"sheet")){
+    let rid=null; for(const a of sh.attributes) if(a.localName==="id"&&a.prefix) rid=a.value;
+    let tg=rels.get(rid); if(!tg) continue;
+    tg=tg.startsWith("/")?tg.slice(1):"xl/"+tg.replace(/^\.\//,"");
+    if(zip.file(tg)) out.push({el:sh,name:sh.getAttribute("name"),path:tg});
+  }
+  return out;
+}
+async function processXlsx(zip,mode,report){
+  const wbF=zip.file("xl/workbook.xml"); if(!wbF) throw new Error("Il file non sembra un file Excel valido");
+  const wbDoc=parseXml(await wbF.async("string")); const S=wbDoc.documentElement.namespaceURI;
+  const wbPr=kid(wbDoc.documentElement,"workbookPr");
+  const epoch=(wbPr&&/^(1|true)$/.test(wbPr.getAttribute("date1904")||""))?24107:25569;
+  const sheets=await listSheets(zip,wbDoc);
+  const sstF=zip.file("xl/sharedStrings.xml"); let sstDoc=null, sst=[];
+  if(sstF){sstDoc=parseXml(await sstF.async("string")); sst=kids(sstDoc.documentElement,"si").map(siText);}
+  const isDate=await dateStyles(zip);
+  for(const sh of sheets) sh.doc=parseXml(await zip.file(sh.path).async("string"));
+
+  // 1) rilevamento nominativi
+  if(mode==="anon"){
+    for(const sh of sheets){
+      const as=rosterFromRows(sheetRows(sh.doc,S,sst),"Foglio «"+sh.name+"»",report);
+      for(const a of as){
+        const c=a.el; if(kid(c,"f")) continue;
+        while(c.firstChild) c.removeChild(c.firstChild);
+        c.setAttribute("t","inlineStr");
+        const is=sh.doc.createElementNS(S,"is"), t=sh.doc.createElementNS(S,"t");
+        t.textContent=a.code; is.appendChild(t); c.appendChild(is); ST.names++;
+      }
+    }
+  }
+  // 2) celle: date, testi in linea, risultati formule testuali
+  const mv=mode==="anon"?shiftDay:unshiftDay;
+  const doDates=mode==="anon"?OPT.dates:OPT.restoreDates;
+  for(const sh of sheets){
+    for(const c of [...sh.doc.getElementsByTagNameNS(S,"c")]){
+      const t=c.getAttribute("t");
+      if(!t||t==="n"){
+        const s=+(c.getAttribute("s")||0), v=kid(c,"v");
+        if(doDates&&v&&isDate[s]&&v.textContent.trim()!==""){
+          const x=parseFloat(v.textContent);
+          if(isFinite(x)&&x>=1){
+            const day=Math.floor(x), frac=x-day;
+            const nd=mv(day-epoch)+epoch;
+            v.textContent=frac?String(nd+frac):String(nd);
+            mode==="anon"?ST.dates++:ST.datesBack++;
+          }
+        }
+      }else if(t==="str"){
+        const v=kid(c,"v"); if(v){const n=transformText(v.textContent,mode); if(n!==v.textContent) v.textContent=n;}
+      }
+    }
+    processContainers(sh.doc,S,"is",new Set(["t"]),new Set(),new Set(["rPh"]),mode);
+  }
+  // 3) stringhe condivise
+  if(sstDoc){processContainers(sstDoc,S,"si",new Set(["t"]),new Set(),new Set(["rPh"]),mode); zip.file("xl/sharedStrings.xml",serXml(sstDoc));}
+  // 4) nomi dei fogli (+ riferimenti nelle formule)
+  const ren=[]; const used=new Set(sheets.map(s=>s.name));
+  for(const sh of sheets){
+    let nn=transformText(sh.name,mode).replace(/[\[\]:*?\/\\]/g,"_").slice(0,31);
+    if(nn!==sh.name){
+      let k=2, base=nn; while(used.has(nn)){nn=(base.slice(0,28)+"_"+k++);} used.add(nn);
+      ren.push([sh.name,nn]); sh.el.setAttribute("name",nn); sh.name=nn;
+    }
+  }
+  if(ren.length){
+    const fix=s=>{for(const [o,n] of ren){s=s.split("'"+o.replace(/'/g,"''")+"'!").join("'"+n+"'!"); if(/^[\p{L}_][\p{L}\p{N}_.]*$/u.test(o)) s=s.replace(new RegExp("(?<![\\p{L}\\p{N}_.'])"+escRe(o)+"!","gu"),"'"+n+"'!");} return s;};
+    for(const dn of wbDoc.getElementsByTagNameNS(S,"definedName")) dn.textContent=fix(dn.textContent);
+    for(const sh of sheets) for(const f of sh.doc.getElementsByTagNameNS(S,"f")) f.textContent=fix(f.textContent);
+    report.push("Fogli rinominati: "+ren.map(([o,n])=>mode==="anon"?n:"«"+n+"»").join(", "));
+  }
+  zip.file("xl/workbook.xml",serXml(wbDoc));
+  for(const sh of sheets) zip.file(sh.path,serXml(sh.doc));
+  // 5) commenti
+  for(const p of Object.keys(zip.files).filter(p=>/^xl\/(comments\d*\.xml|threadedComments\/.*\.xml)$/.test(p))){
+    const d=parseXml(await zip.file(p).async("string")); processLeaves(d,mode); zip.file(p,serXml(d));
+  }
+  await processMeta(zip,mode);
+  // anteprima testuale (TSV)
+  const sstNow=sstDoc?kids(sstDoc.documentElement,"si").map(siText):[];
+  const parts=[];
+  for(const sh of sheets){
+    parts.push("### Foglio: "+sh.name);
+    const rows=sheetRows(sh.doc,S,sstNow); let k=0;
+    for(const m of rows){
+      if(!m.size) continue; if(++k>500){parts.push("…");break;}
+      const max=Math.max(...m.keys()), line=[];
+      for(let i=0;i<=max;i++){
+        const cell=m.get(i); if(!cell){line.push("");continue;}
+        let tx=cell.text; const c=cell.el, s=+(c.getAttribute("s")||0);
+        if((!c.getAttribute("t")||c.getAttribute("t")==="n")&&isDate[s]&&tx){const x=parseFloat(tx);if(isFinite(x)&&x>=1){const [Y,M,D]=fromDay(Math.floor(x)-epoch);tx=pad(D,2)+"/"+pad(M,2)+"/"+Y;}}
+        line.push(tx.replace(/[\t\r\n]+/g," "));
+      }
+      parts.push(line.join("\t"));
+    }
+    parts.push("");
+  }
+  return parts.join("\n");
+}
+
+/* ---------- CSV / testo ---------- */
+function csvRoster(text,report){
+  const lines=text.split(/\r?\n/).slice(0,5000); if(!lines.length) return;
+  const h=lines[0]; const cnt=d=>h.split(d).length;
+  const delim=[";","\t",","].sort((a,b)=>cnt(b)-cnt(a))[0];
+  const split=l=>{const out=[];let cur="",q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}else if(ch==='"')q=true;else if(ch===delim){out.push(cur);cur="";}else cur+=ch;}out.push(cur);return out;};
+  const rows=lines.map(l=>{const m=new Map();split(l).forEach((v,i)=>m.set(i,{text:v,el:null}));return m;});
+  rosterFromRows(rows,"CSV",report);
+}
+
+/* =====================================================================
+   Controllo residui dopo l'anonimizzazione
+   ===================================================================== */
+function residualCheck(text){
+  if(!matchers) buildMatchers();
+  const found=new Map();
+  for(const re of [matchers.fullRe,matchers.loneRe]){
+    if(!re) continue; re.lastIndex=0; let m;
+    while((m=re.exec(text))){const k=m[0].toLowerCase(); found.set(k,(found.get(k)||0)+1);}
+  }
+  const cf=[...text.matchAll(RE_CF)].map(m=>m[0]);
+  const em=[...text.matchAll(RE_EMAIL)].map(m=>m[0]);
+  return {names:[...found.keys()],cf,em};
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+function msg(el,cls,html){$(el).innerHTML=html?`<div class="msg ${cls}">${html}</div>`:"";}
+const escH=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function updateHeader(){
+  if(!vault){$("hdrStatus").textContent="Bloccato";$("btnLock").classList.add("hidden");return;}
+  $("hdrStatus").textContent="🔓 Archivio "+VID.slice(0,6)+" · "+Object.keys(vault.persons).length+" studenti";
+  $("btnLock").classList.remove("hidden");
+}
+function download(blob,name){
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+}
+async function copyText(t,btn){
+  try{await navigator.clipboard.writeText(t);}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
+  const o=btn.textContent; btn.textContent="Copiato ✓"; setTimeout(()=>btn.textContent=o,1400);
+}
+
+/* ---------- login ---------- */
+let pendingKeys=null;
+async function doLogin(){
+  const pw=$("pw").value;
+  if(!pw){msg("loginMsg","err","Inserisci la password.");return;}
+  if(!window.crypto||!crypto.subtle){msg("loginMsg","err","Il browser non supporta la crittografia necessaria. Usa Chrome, Edge o Firefox aggiornati.");return;}
+  $("btnLogin").disabled=true; msg("loginMsg","info","Calcolo della chiave in corso…");
+  try{
+    const k=await deriveKeys(pw);
+    const rec=localStorage.getItem(LS_PREFIX+k.vid);
+    if(rec){
+      const v=await decryptVault(JSON.parse(rec),k.aes,k.vid);
+      unlock(k,v);
+    }else{
+      pendingKeys={k,pw};
+      $("newVaultBox").classList.remove("hidden"); $("btnCreate").classList.remove("hidden");
+      msg("loginMsg","",""); $("pw2").focus();
+    }
+  }catch(e){msg("loginMsg","err","Impossibile aprire l'archivio: "+escH(e.message||e));}
+  finally{$("btnLogin").disabled=false;}
+}
+async function doCreate(){
+  if(!pendingKeys||$("pw").value!==pendingKeys.pw){msg("loginMsg","err","La password è cambiata: premi di nuovo Accedi.");return;}
+  if($("pw2").value!==pendingKeys.pw){msg("loginMsg","err","Le due password non coincidono.");return;}
+  if(pendingKeys.pw.length<8){msg("loginMsg","err","Usa una password di almeno 8 caratteri.");return;}
+  unlock(pendingKeys.k,emptyVault()); await saveVault();
+}
+function unlock(k,v){
+  K1=k.k1;AESK=k.aes;VID=k.vid;vault=v;reindex();permCache.clear();pendingKeys=null;
+  $("pw").value="";$("pw2").value="";$("newVaultBox").classList.add("hidden");$("btnCreate").classList.add("hidden");msg("loginMsg","","");
+  $("vLogin").classList.add("hidden");$("vApp").classList.remove("hidden");
+  updateHeader(); renderVault(); touch();
+}
+function lock(){
+  K1=null;AESK=null;VID=null;vault=null;idx=null;matchers=null;permCache.clear();
+  anonOut=null;deOut=null;
+  for(const id of ["anonRes","deRes"]) $(id).classList.add("hidden");
+  for(const id of ["taAnonText","taRoster","taDeText"]) $(id).value="";
+  for(const id of ["anonPrev","dePrev"]) $(id).textContent="";
+  fileAnon=null;fileDe=null;$("anonFileName").textContent="";$("deFileName").textContent="";
+  $("vApp").classList.add("hidden");$("vLogin").classList.remove("hidden");updateHeader();$("pw").focus();
+}
+let idleT=null;
+function touch(){clearTimeout(idleT); if(vault) idleT=setTimeout(()=>{lock();msg("loginMsg","info","Sessione bloccata per inattività.");},20*60*1000);}
+["click","keydown","mousemove"].forEach(ev=>document.addEventListener(ev,()=>{if(vault)touch();},{passive:true}));
+
+$("btnLogin").onclick=doLogin; $("btnCreate").onclick=doCreate; $("btnLock").onclick=lock;
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+$("pw2").addEventListener("keydown",e=>{if(e.key==="Enter")doCreate();});
+$("btnImportLogin").onclick=()=>$("fImportLogin").click();
+$("fImportLogin").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(j.app!=="anonimizzatore-studenti"||!j.id||!j.iv||!j.ct) throw new Error("file non riconosciuto");
+    if(localStorage.getItem(LS_PREFIX+j.id)&&!confirm("Su questo browser esiste già un archivio per la stessa password. Sostituirlo con il backup? (Per unire invece, accedi e usa Archivio → Importa)")) return;
+    localStorage.setItem(LS_PREFIX+j.id,JSON.stringify({iv:j.iv,ct:j.ct}));
+    msg("loginMsg","ok","Backup importato. Ora accedi con la password con cui era stato creato.");
+  }catch(err){msg("loginMsg","err","Importazione non riuscita: "+escH(err.message));}
+};
+
+/* ---------- tab ---------- */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  for(const t of ["anon","deanon","vault","help"]) $("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab);
+  if(b.dataset.tab==="vault") renderVault();
+});
+
+/* ---------- file pickers ---------- */
+let fileAnon=null, fileDe=null, anonOut=null, deOut=null;
+function setupDrop(dropId,inputId,nameId,setter){
+  const d=$(dropId), inp=$(inputId);
+  d.onclick=()=>inp.click();
+  inp.onchange=()=>{if(inp.files[0]){setter(inp.files[0]);$(nameId).textContent="📄 "+inp.files[0].name;} inp.value="";};
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over");};
+  d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");const f=e.dataTransfer.files[0];if(f){setter(f);$(nameId).textContent="📄 "+f.name;}};
+}
+setupDrop("dropAnon","fAnon","anonFileName",f=>fileAnon=f);
+setupDrop("dropDe","fDe","deFileName",f=>fileDe=f);
+const extOf=n=>(n.match(/\.([^.]+)$/)||[,""])[1].toLowerCase();
+const MIME={docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"};
+
+async function runPipeline(file,text,mode,report){
+  if(file){
+    const ext=extOf(file.name);
+    if(ext==="doc"||ext==="xls") throw new Error("Formato ."+ext+" non supportato: salva il file come ."+ext+"x");
+    if(ext==="docx"||ext==="xlsx"){
+      const zip=await JSZip.loadAsync(file);
+      const preview=ext==="docx"?await processDocx(zip,mode,report):await processXlsx(zip,mode,report);
+      const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE",mimeType:MIME[ext]});
+      return {blob,preview,ext};
+    }
+    const t=await file.text();
+    if(mode==="anon"&&(ext==="csv"||ext==="tsv")) csvRoster(t,report);
+    const out=transformText(t,mode);
+    return {blob:new Blob([out],{type:"text/plain;charset=utf-8"}),preview:out,ext:ext||"txt"};
+  }
+  const out=transformText(text,mode);
+  return {blob:new Blob([out],{type:"text/plain;charset=utf-8"}),preview:out,ext:"txt"};
+}
+function statHtml(pairs){return pairs.filter(p=>p[1]).map(([l,n])=>`<div class="stat"><b>${n}</b>${l}</div>`).join("")||'<div class="stat">Nessuna sostituzione</div>';}
+
+/* ---------- anonimizza ---------- */
+$("btnAnon").onclick=async()=>{
+  const text=$("taAnonText").value;
+  if(!fileAnon&&!text.trim()){msg("anonMsg","err","Carica un file o incolla del testo.");return;}
+  OPT={dates:$("oDates").checked,lone:$("oLone").checked,cf:$("oCf").checked,email:$("oEmail").checked,phone:$("oPhone").checked};
+  resetStats(); VAULT_DIRTY=false; const report=[];
+  $("btnAnon").disabled=true; msg("anonMsg","info","Elaborazione…");
+  try{
+    // elenco aggiuntivo
+    let added=0;
+    for(const line of $("taRoster").value.split(/\r?\n/)){
+      const l=line.trim(); if(!l) continue;
+      const parts=l.split(/[;\t]/).map(s=>s.trim()).filter(Boolean);
+      if(parts.length>=2) personCode({last:parts[0],first:parts.slice(1).join(" ")}); else personCode({full:l});
+      added++;
+    }
+    if(added) report.push("Elenco aggiuntivo: "+added+" nominativi");
+    const r=await runPipeline(fileAnon,text,"anon",report);
+    if(VAULT_DIRTY) await saveVault();
+    const base=fileAnon?fileAnon.name.replace(/\.[^.]+$/,""):"testo";
+    const safeBase=transformText(base,"anon");
+    if(VAULT_DIRTY) await saveVault();
+    anonOut={blob:r.blob,name:safeBase+"_ANON."+r.ext,text:r.preview};
+    $("anonStats").innerHTML=statHtml([["nominativi",ST.names],["nomi isolati",ST.lone],["date spostate",ST.dates],["codici fiscali",ST.cf],["e-mail",ST.email],["telefoni",ST.phone]]);
+    $("anonReport").innerHTML=report.map(x=>"<li>"+escH(x)+"</li>").join("");
+    const res=residualCheck(r.preview+"\n"+safeBase);
+    let w="";
+    if(res.names.length) w+=`<div class="msg warn">⚠️ Possibili nomi rimasti nel testo (controlla l'anteprima): ${res.names.slice(0,30).map(n=>`<span class="chip">${escH(n)}</span>`).join(" ")}</div>`;
+    if(res.cf.length) w+=`<div class="msg warn">⚠️ Codici fiscali ancora presenti: ${res.cf.length}</div>`;
+    if(res.em.length) w+=`<div class="msg warn">⚠️ E-mail ancora presenti: ${res.em.length}</div>`;
+    if(!ST.names&&!ST.lone) w+=`<div class="msg warn">Nessun nominativo trovato. Se il documento contiene nomi, aggiungili nel campo «Nominativi da cercare in più» oppure carica prima l'elenco della classe.</div>`;
+    if(!w) w='<div class="msg ok">✓ Nessun residuo noto rilevato.</div>';
+    $("anonWarn").innerHTML=w;
+    $("anonPrev").textContent=r.preview.length>20000?r.preview.slice(0,20000)+"\n…":r.preview;
+    $("llmPrompt").textContent=LLM_PROMPT;
+    $("anonRes").classList.remove("hidden"); msg("anonMsg","","");
+    renderVault();
+  }catch(e){console.error(e);msg("anonMsg","err","Errore: "+escH(e.message||e));}
+  finally{$("btnAnon").disabled=false;}
+};
+$("btnAnonDl").onclick=()=>anonOut&&download(anonOut.blob,anonOut.name);
+$("btnAnonCopy").onclick=e=>anonOut&&copyText(anonOut.text,e.target);
+$("btnPromptCopy").onclick=e=>copyText(LLM_PROMPT,e.target);
+const LLM_PROMPT=`Nel materiale che ti fornisco i dati personali degli studenti sono stati pseudonimizzati:
+- ogni studente è indicato con un codice nel formato STU-XXXXXX (altri dati: NOM-, CF-, MAIL-, TEL- seguiti da 6 caratteri);
+- le date sono state leggermente alterate.
+Regole per la risposta:
+1. Riporta i codici ESATTAMENTE come sono scritti (maiuscole, trattino e 6 caratteri), senza abbreviarli, tradurli o modificarli.
+2. Riferisciti agli studenti solo tramite il loro codice; non inventare nomi e non cercare di indovinare l'identità.
+3. Se citi una data presente nel materiale, riportala nello stesso formato (es. gg/mm/aaaa).
+4. Se produci una tabella, includi sempre la colonna con il codice dello studente.`;
+
+/* ---------- de-anonimizza ---------- */
+$("btnDe").onclick=async()=>{
+  const text=$("taDeText").value;
+  if(!fileDe&&!text.trim()){msg("deMsg","err","Carica un file o incolla il testo.");return;}
+  OPT={restoreDates:$("oDeDates").checked};
+  resetStats(); const report=[];
+  $("btnDe").disabled=true; msg("deMsg","info","Elaborazione…");
+  try{
+    const r=await runPipeline(fileDe,text,"deanon",report);
+    const base=fileDe?fileDe.name.replace(/\.[^.]+$/,""):"risposta";
+    deOut={blob:r.blob,name:base.replace(/_ANON$/i,"")+"_RIPRISTINATO."+r.ext,text:r.preview};
+    $("deStats").innerHTML=statHtml([["codici ripristinati",ST.restored],["date ripristinate",ST.datesBack]]);
+    let w="";
+    if(ST.unknown.size) w+=`<div class="msg warn">⚠️ Codici non presenti in questo archivio (forse creati con un'altra password o alterati dall'LLM): ${[...ST.unknown].slice(0,30).map(c=>`<span class="chip mono">${escH(c)}</span>`).join(" ")}</div>`;
+    if(!ST.restored) w+=`<div class="msg warn">Nessun codice riconosciuto nel documento.</div>`;
+    if(report.length) w+=`<div class="msg info">${report.map(escH).join("<br>")}</div>`;
+    $("deWarn").innerHTML=w;
+    $("dePrev").textContent=r.preview.length>20000?r.preview.slice(0,20000)+"\n…":r.preview;
+    $("deRes").classList.remove("hidden"); msg("deMsg","","");
+  }catch(e){console.error(e);msg("deMsg","err","Errore: "+escH(e.message||e));}
+  finally{$("btnDe").disabled=false;}
+};
+$("btnDeDl").onclick=()=>deOut&&download(deOut.blob,deOut.name);
+$("btnDeCopy").onclick=e=>deOut&&copyText(deOut.text,e.target);
+
+/* ---------- archivio ---------- */
+function renderVault(){
+  if(!vault) return;
+  const q=$("vaultFilter").value.trim().toLowerCase();
+  const rows=[];
+  for(const [c,p] of Object.entries(vault.persons)) rows.push([c,p.display,"Studente"]);
+  for(const [c,t] of Object.entries(vault.tokens)) rows.push([c,t.value,"Nome condiviso"]);
+  const tl={CF:"Codice fiscale",MAIL:"E-mail",TEL:"Telefono"};
+  for(const [c,it] of Object.entries(vault.items)) rows.push([c,it.value,tl[it.type]||it.type]);
+  rows.sort((a,b)=>a[2].localeCompare(b[2])||a[1].localeCompare(b[1]));
+  const f=q?rows.filter(r=>(r[0]+" "+r[1]).toLowerCase().includes(q)):rows;
+  $("vaultCount").textContent="("+rows.length+" voci)";
+  $("vaultBody").innerHTML=f.slice(0,1000).map(r=>`<tr><td class="mono">${escH(r[0])}</td><td>${escH(r[1])}</td><td class="muted">${r[2]}</td><td><button class="sec" data-del="${escH(r[0])}" style="padding:3px 9px">✕</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Archivio vuoto</td></tr>';
+}
+$("vaultFilter").oninput=renderVault;
+$("vaultBody").onclick=async e=>{
+  const c=e.target.dataset&&e.target.dataset.del; if(!c) return;
+  if(!confirm("Eliminare "+c+" dall'archivio? I documenti già anonimizzati con questo codice non potranno più essere ripristinati per questa voce.")) return;
+  delete vault.persons[c]; delete vault.tokens[c]; delete vault.items[c]; reindex(); await saveVault(); renderVault();
+};
+$("btnAdd").onclick=async()=>{
+  const l=$("addLast").value.trim(), f=$("addFirst").value.trim();
+  if(!l&&!f) return;
+  const c=(l&&f)?personCode({first:f,last:l}):personCode({full:l||f});
+  await saveVault(); $("addLast").value="";$("addFirst").value="";
+  msg("vaultMsg","ok","Aggiunto con codice <span class='mono'>"+escH(c)+"</span>"); renderVault();
+};
+$("btnExport").onclick=async()=>{
+  const rec=await encryptVault(vault);
+  const d=new Date().toISOString().slice(0,10);
+  download(new Blob([JSON.stringify({app:"anonimizzatore-studenti",v:1,id:VID,exported:new Date().toISOString(),...rec})],{type:"application/json"}),"archivio-anonimizzatore-"+d+".json");
+};
+$("btnImport").onclick=()=>$("fImport").click();
+$("fImport").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(j.app!=="anonimizzatore-studenti") throw new Error("file non riconosciuto");
+    if(j.id!==VID) throw new Error("il backup è stato creato con una password diversa");
+    const v=await decryptVault(j); let n=0;
+    for(const k of ["persons","tokens","items"]) for(const [c,x] of Object.entries(v[k]||{})) if(!vault.persons[c]&&!vault.tokens[c]&&!vault.items[c]){vault[k][c]=x;n++;}
+    reindex(); await saveVault(); renderVault(); msg("vaultMsg","ok","Unite "+n+" nuove voci.");
+  }catch(err){msg("vaultMsg","err","Importazione non riuscita: "+escH(err.message));}
+};
+$("btnWipe").onclick=()=>{
+  if(!confirm("Eliminare definitivamente l'archivio da questo browser? Senza un backup, i documenti anonimizzati non potranno più essere ripristinati.")) return;
+  if(prompt("Per confermare scrivi ELIMINA")!=="ELIMINA") return;
+  localStorage.removeItem(LS_PREFIX+VID); lock(); msg("loginMsg","ok","Archivio eliminato.");
+};
+updateHeader(); $("pw").focus();
+</script>
+</body>
+</html>
