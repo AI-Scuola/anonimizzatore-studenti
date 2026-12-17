@@ -3,201 +3,192 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'">
-<title>Anonimizzatore Dati Studenti</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'">
+<title>Anonimizzatore Studenti</title>
+<link rel="stylesheet" href="stile.css">
 <style>
-  :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2433;--mute:#5b6577;--line:#dde2ea;--pri:#2457c5;--pri2:#1b438f;--ok:#1e7d4f;--warn:#a45a00;--err:#b42318;--soft:#eef3fc}
-  *{box-sizing:border-box}
-  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:#17223b;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}
-  header h1{font-size:18px;margin:0;font-weight:600}
-  header .sp{flex:1}
-  header .st{font-size:13px;opacity:.85}
-  main{max-width:1000px;margin:24px auto;padding:0 16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
-  .card h2{font-size:17px;margin:0 0 12px}
-  .card h3{font-size:15px;margin:16px 0 8px}
-  label{display:block;font-weight:600;margin:10px 0 4px}
-  input[type=password],input[type=text],textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}
-  textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
-  button{font:inherit;border:0;border-radius:7px;padding:9px 16px;background:var(--pri);color:#fff;cursor:pointer;font-weight:600}
-  button:hover{background:var(--pri2)}
-  button.sec{background:#e7ebf2;color:var(--ink)}
-  button.sec:hover{background:#d8deea}
-  button.danger{background:#fbe9e7;color:var(--err)}
-  button:disabled{opacity:.5;cursor:default}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .tabs{display:flex;gap:4px;margin-bottom:-1px}
-  .tab{background:transparent;color:var(--mute);border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;padding:9px 16px}
-  .tab:hover{background:#e7ebf2}
-  .tab.on{background:var(--card);color:var(--ink);border-color:var(--line)}
-  .tabwrap{border-top:1px solid var(--line);padding-top:18px}
-  .drop{border:2px dashed #b8c3d6;border-radius:10px;padding:22px;text-align:center;color:var(--mute);background:#fafbfd;cursor:pointer}
-  .drop.over{border-color:var(--pri);background:var(--soft)}
-  .drop b{color:var(--ink)}
-  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 16px;margin:10px 0}
-  .opts label{font-weight:400;margin:2px 0;display:flex;gap:8px;align-items:center}
-  .msg{padding:10px 12px;border-radius:7px;margin:10px 0;font-size:14px}
-  .msg.ok{background:#e6f4ec;color:var(--ok)}
-  .msg.warn{background:#fff4e2;color:var(--warn)}
-  .msg.err{background:#fdecea;color:var(--err)}
-  .msg.info{background:var(--soft);color:#24406f}
-  pre.prev{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;max-height:340px;overflow:auto;white-space:pre-wrap;font-size:12.5px}
-  table.t{border-collapse:collapse;width:100%;font-size:14px}
-  table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
-  table.t th{color:var(--mute);font-weight:600}
-  code,.mono{font-family:ui-monospace,Consolas,monospace}
-  .muted{color:var(--mute);font-size:13px}
-  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
-  .stat{background:var(--soft);border-radius:8px;padding:6px 12px;font-size:13px}
-  .stat b{font-size:16px;margin-right:4px}
+  /* Solo ciò che è specifico di questo software: colori, caratteri e componenti stanno in stile.css */
   .hidden{display:none!important}
-  ul.rep{margin:6px 0;padding-left:20px;font-size:14px}
-  .login{max-width:440px;margin:60px auto}
-  .chip{display:inline-block;background:#e7ebf2;border-radius:20px;padding:1px 9px;font-size:12px;margin:1px}
+  main{padding-block:1.5rem 3rem}
+  .login{max-width:34rem;margin:2rem auto}
+  .sezione{margin-bottom:2.5rem}
+  .sezione h2{margin-bottom:.75rem} .sezione h3{margin:1.5rem 0 .5rem}
+  .sezione p{max-width:48rem;margin:0 0 1rem}
+  .nota{font-size:.9375rem;font-weight:400;font-family:var(--corpo)}
+  .mono,code{font-family:var(--codice)}
+  .nr-campo{margin-block:1rem}
+  textarea{min-height:6rem;resize:vertical;font-family:var(--codice)}
+  .row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+  .row>.nr-campo{margin:0}
+  .spazio{flex:1}
+  .nr-messaggio{margin-block:.75rem;overflow-wrap:anywhere} .nr-messaggio b{font-weight:700}
+  .spunta{display:flex;gap:.625rem;align-items:center;min-height:2.75rem;cursor:pointer}
+  input[type=checkbox]{flex:none;display:block;width:1.25rem;height:1.25rem;margin:0}
+  .icona{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .mini{min-width:2.75rem;padding-inline:.625rem;flex:none}
+  .tabs{display:flex;gap:.25rem;margin-bottom:1.75rem;border-bottom:1px solid var(--filo)}
+  .tab{min-height:2.75rem;padding:.5rem 1rem;border:0;border-bottom:3px solid transparent;background:none;color:var(--tenue);font-weight:600;cursor:pointer}
+  .tab:hover{background:var(--velo)}
+  .tab[aria-current]{border-color:var(--petrolio);color:var(--petrolio)}
+  .drop{padding:1.75rem 1rem;border:2px dashed var(--bordo-campo);border-radius:var(--raggio);color:var(--tenue);text-align:center;cursor:pointer}
+  .drop:hover,.drop.over{border-color:var(--petrolio);background:var(--velo)} .drop b{color:var(--petrolio)}
+  .prev{margin:0 0 .75rem;padding:1rem;border-radius:var(--raggio);background:var(--velo);font:.9375rem/1.5 var(--codice);max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+  .stats{display:flex;gap:.25rem 1.5rem;flex-wrap:wrap;margin-block:.5rem} .stat b{margin-right:.375rem;color:var(--petrolio);font-size:1.375rem;font-variant-numeric:tabular-nums}
+  .chip{display:inline-block;padding:0 .5rem;border-radius:var(--raggio);background:var(--velo);color:var(--testo)}
+  .nr-messaggio .chip{background:var(--fondo)}
+  .scroll{max-height:28rem;margin-bottom:.75rem;overflow:auto} .scroll thead th{position:sticky;top:0;z-index:1;background:var(--fondo)}
+  .nr-tabella td{vertical-align:middle;overflow-wrap:anywhere}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:0 1rem;margin-bottom:1rem}
+  .voci td.mono{white-space:nowrap}
+  .rep{margin:.5rem 0;padding-left:1.25rem}
+  .aggiungi .nr-campo{flex:1 1 12rem} .aggiungi{align-items:end}
+  @media(max-width:40rem){
+    .nr-barra>.nr-largo{flex-wrap:wrap} .nr-barra .nr-nome{flex:1;min-width:9rem;margin:0}
+    .nr-barra .nr-fine{width:100%;margin:0;justify-content:space-between}
+    .tabs{display:grid;grid-template-columns:1fr 1fr} .tab{padding-inline:.5rem}
+    main .row>.nr-bottone:not(.mini){width:100%} .spazio{display:none}
+    .nr-tabella :is(th,td){padding-inline:.375rem}
+    .voci td:nth-child(3){display:none} .voci th:nth-child(3){display:none}
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>🔒 Anonimizzatore Dati Studenti</h1>
-  <div class="sp"></div>
-  <div class="st" id="hdrStatus">Bloccato</div>
-  <button class="sec hidden" id="btnLock">Esci</button>
-</header>
+<header class="nr-barra"><div class="nr-largo">
+  <img src="logo/logo.png" alt="Liceo Norberto Rosa">
+  <span class="nr-filo"></span>
+  <span class="nr-disco" style="--colore:var(--amministrativi)" role="img" aria-label="Amministrativi" title="Amministrativi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span>
+  <h1 class="nr-nome">Anonimizzatore Studenti</h1>
+  <div class="nr-fine row"><span class="nr-tenue nota" id="hdrStatus">Bloccato</span><button class="nr-bottone hidden" id="btnLock">Esci</button></div>
+</div></header>
 
-<main>
+<main class="nr-largo">
 <!-- ============ LOGIN ============ -->
 <section id="vLogin" class="login">
-  <div class="card">
+  <div class="sezione">
     <h2>Accesso</h2>
-    <p class="muted">La password genera la chiave segreta che trasforma i dati e cifra l'archivio delle corrispondenze. Non viene salvata da nessuna parte: se la perdi, i documenti anonimizzati non potranno più essere ripristinati.</p>
-    <label for="pw">Password</label>
-    <input type="password" id="pw" autocomplete="current-password">
+    <p class="nr-tenue nota">La password genera la chiave segreta che trasforma i dati e cifra l'archivio delle corrispondenze. Non viene salvata da nessuna parte: se la perdi, i documenti anonimizzati non potranno più essere ripristinati.</p>
+    <label class="nr-campo">Password <input type="password" id="pw" autocomplete="current-password"></label>
     <div id="newVaultBox" class="hidden">
-      <div class="msg warn">Nessun archivio associato a questa password su questo computer.<br>Se è il <b>primo accesso</b>, ripeti la password per creare un nuovo archivio. Se hai già un archivio, la password è <b>errata</b>.</div>
-      <label for="pw2">Ripeti password</label>
-      <input type="password" id="pw2" autocomplete="new-password">
+      <div class="nr-messaggio attenzione">Nessun archivio associato a questa password su questo computer.<br>Se è il <b>primo accesso</b>, ripeti la password per creare un nuovo archivio. Se hai già un archivio, la password è <b>errata</b>.</div>
+      <label class="nr-campo">Ripeti password <input type="password" id="pw2" autocomplete="new-password"></label>
     </div>
-    <div id="loginMsg"></div>
-    <div class="row" style="margin-top:14px">
-      <button id="btnLogin">Accedi</button>
-      <button class="sec hidden" id="btnCreate">Crea nuovo archivio</button>
-      <span class="sp"></span>
-      <button class="sec" id="btnImportLogin" title="Ripristina un archivio salvato da un altro computer">Importa backup…</button>
+    <div id="loginMsg" role="status"></div>
+    <div class="row">
+      <button class="nr-bottone primario" id="btnLogin">Accedi</button>
+      <button class="nr-bottone hidden" id="btnCreate">Crea nuovo archivio</button>
+      <span class="spazio"></span>
+      <button class="nr-bottone" id="btnImportLogin" title="Ripristina un archivio salvato da un altro computer">Importa backup…</button>
       <input type="file" id="fImportLogin" accept=".json" class="hidden">
     </div>
   </div>
-  <p class="muted" style="text-align:center">Tutto avviene in locale nel browser: nessun dato viene inviato in rete.</p>
+  <p class="nr-messaggio">Tutto avviene in locale nel browser: nessun dato viene inviato in rete.</p>
 </section>
 
 <!-- ============ APP ============ -->
 <section id="vApp" class="hidden">
-  <div class="tabs">
-    <button class="tab on" data-tab="anon">1 · Anonimizza</button>
+  <nav class="tabs" aria-label="Sezioni">
+    <button class="tab" aria-current="page" data-tab="anon">1 · Anonimizza</button>
     <button class="tab" data-tab="deanon">2 · De-anonimizza</button>
     <button class="tab" data-tab="vault">Archivio</button>
     <button class="tab" data-tab="help">Guida</button>
-  </div>
-  <div class="tabwrap">
+  </nav>
+  <div>
 
   <!-- ---- ANONIMIZZA ---- -->
   <div id="tab-anon">
-    <div class="card">
+    <div class="sezione">
       <h2>Documento con dati in chiaro</h2>
-      <div class="drop" id="dropAnon"><b>Trascina qui un file</b> o clicca per sceglierlo<br><span class="muted">.xlsx · .docx · .csv · .txt · .md</span></div>
+      <div class="drop" role="button" tabindex="0" id="dropAnon"><b>Trascina qui un file</b> o clicca per sceglierlo<br><span class="nr-tenue nota">.xlsx · .docx · .csv · .txt · .md</span></div>
       <input type="file" id="fAnon" accept=".xlsx,.docx,.csv,.txt,.md,.tsv" class="hidden">
-      <div id="anonFileName" class="muted" style="margin-top:6px"></div>
-      <label for="taAnonText">…oppure incolla del testo</label>
-      <textarea id="taAnonText" placeholder="Testo libero da anonimizzare"></textarea>
-      <label for="taRoster">Nominativi da cercare in più (facoltativo)</label>
-      <textarea id="taRoster" placeholder="Uno per riga. Formati: «Cognome;Nome» oppure «Nome Cognome»&#10;Rossi;Mario&#10;Bianchi;Giulia Maria"></textarea>
-      <div class="muted">Nei file Excel/Word le colonne con intestazione Nome, Cognome, Studente, Alunno, Nominativo… vengono riconosciute automaticamente. Tutti gli studenti già presenti in archivio vengono comunque cercati.</div>
+      <div id="anonFileName" class="nr-tenue nota"></div>
+      <label class="nr-campo">…oppure incolla del testo <textarea id="taAnonText" placeholder="Testo libero da anonimizzare"></textarea></label>
+      <label class="nr-campo">Nominativi da cercare in più (facoltativo) <textarea id="taRoster" placeholder="Uno per riga. Formati: «Cognome;Nome» oppure «Nome Cognome»&#10;Rossi;Mario&#10;Bianchi;Giulia Maria"></textarea></label>
+      <div class="nr-tenue nota">Nei file Excel/Word le colonne con intestazione Nome, Cognome, Studente, Alunno, Nominativo… vengono riconosciute automaticamente. Tutti gli studenti già presenti in archivio vengono comunque cercati.</div>
       <h3>Opzioni</h3>
       <div class="opts">
-        <label><input type="checkbox" id="oDates" checked> Date: rumore casuale ±2 giorni</label>
-        <label><input type="checkbox" id="oLone" checked> Anche nomi/cognomi citati da soli</label>
-        <label><input type="checkbox" id="oCf" checked> Codici fiscali</label>
-        <label><input type="checkbox" id="oEmail" checked> Indirizzi e-mail</label>
-        <label><input type="checkbox" id="oPhone" checked> Numeri di telefono</label>
+        <label class="spunta"><input type="checkbox" id="oDates" checked> <span>Date: rumore casuale ±2 giorni</span></label>
+        <label class="spunta"><input type="checkbox" id="oLone" checked> <span>Anche nomi/cognomi citati da soli</span></label>
+        <label class="spunta"><input type="checkbox" id="oCf" checked> <span>Codici fiscali</span></label>
+        <label class="spunta"><input type="checkbox" id="oEmail" checked> <span>Indirizzi e-mail</span></label>
+        <label class="spunta"><input type="checkbox" id="oPhone" checked> <span>Numeri di telefono</span></label>
       </div>
-      <button id="btnAnon">Anonimizza</button>
-      <div id="anonMsg"></div>
+      <button class="nr-bottone primario" id="btnAnon">Anonimizza</button>
+      <div id="anonMsg" role="status"></div>
     </div>
 
-    <div class="card hidden" id="anonRes">
+    <div class="sezione hidden" id="anonRes">
       <h2>Risultato</h2>
       <div class="stats" id="anonStats"></div>
       <ul class="rep" id="anonReport"></ul>
-      <div id="anonWarn"></div>
-      <div class="row" style="margin:10px 0">
-        <button id="btnAnonDl">Scarica documento anonimizzato</button>
-        <button class="sec" id="btnAnonCopy">Copia testo</button>
+      <div id="anonWarn" role="status"></div>
+      <div class="row">
+        <button class="nr-bottone primario" id="btnAnonDl">Scarica documento anonimizzato</button>
+        <button class="nr-bottone" id="btnAnonCopy">Copia testo</button>
       </div>
       <h3>Anteprima (controlla che non resti nulla di identificativo)</h3>
-      <pre class="prev" id="anonPrev"></pre>
+      <pre tabindex="0" class="prev" id="anonPrev"></pre>
       <h3>Istruzioni consigliate da dare all'LLM</h3>
-      <pre class="prev" id="llmPrompt" style="background:#1e293b"></pre>
-      <button class="sec" id="btnPromptCopy">Copia istruzioni</button>
+      <pre tabindex="0" class="prev" id="llmPrompt"></pre>
+      <button class="nr-bottone" id="btnPromptCopy">Copia istruzioni</button>
     </div>
   </div>
 
   <!-- ---- DE-ANONIMIZZA ---- -->
   <div id="tab-deanon" class="hidden">
-    <div class="card">
+    <div class="sezione">
       <h2>Risultato dell'LLM da ripristinare</h2>
-      <div class="drop" id="dropDe"><b>Trascina qui un file</b> o clicca per sceglierlo<br><span class="muted">.xlsx · .docx · .csv · .txt · .md · .json · .html</span></div>
+      <div class="drop" role="button" tabindex="0" id="dropDe"><b>Trascina qui un file</b> o clicca per sceglierlo<br><span class="nr-tenue nota">.xlsx · .docx · .csv · .txt · .md · .json · .html</span></div>
       <input type="file" id="fDe" accept=".xlsx,.docx,.csv,.txt,.md,.tsv,.json,.html,.htm" class="hidden">
-      <div id="deFileName" class="muted" style="margin-top:6px"></div>
-      <label for="taDeText">…oppure incolla la risposta dell'LLM</label>
-      <textarea id="taDeText" placeholder="Incolla qui il testo contenente i codici STU-XXXXXX"></textarea>
+      <div id="deFileName" class="nr-tenue nota"></div>
+      <label class="nr-campo">…oppure incolla la risposta dell'LLM <textarea id="taDeText" placeholder="Incolla qui il testo contenente i codici STU-XXXXXX"></textarea></label>
       <div class="opts">
-        <label><input type="checkbox" id="oDeDates" checked> Ripristina le date originali</label>
+        <label class="spunta"><input type="checkbox" id="oDeDates" checked> <span>Ripristina le date originali</span></label>
       </div>
-      <button id="btnDe">De-anonimizza</button>
-      <div id="deMsg"></div>
+      <button class="nr-bottone primario" id="btnDe">De-anonimizza</button>
+      <div id="deMsg" role="status"></div>
     </div>
-    <div class="card hidden" id="deRes">
+    <div class="sezione hidden" id="deRes">
       <h2>Documento ripristinato</h2>
       <div class="stats" id="deStats"></div>
-      <div id="deWarn"></div>
-      <div class="row" style="margin:10px 0">
-        <button id="btnDeDl">Scarica documento</button>
-        <button class="sec" id="btnDeCopy">Copia testo</button>
+      <div id="deWarn" role="status"></div>
+      <div class="row">
+        <button class="nr-bottone primario" id="btnDeDl">Scarica documento</button>
+        <button class="nr-bottone" id="btnDeCopy">Copia testo</button>
       </div>
-      <pre class="prev" id="dePrev"></pre>
+      <pre tabindex="0" class="prev" id="dePrev"></pre>
     </div>
   </div>
 
   <!-- ---- ARCHIVIO ---- -->
   <div id="tab-vault" class="hidden">
-    <div class="card">
-      <h2>Archivio corrispondenze <span class="muted" id="vaultCount"></span></h2>
-      <p class="muted">L'archivio è cifrato con la tua password (AES-256) e salvato solo in questo browser. Fai un backup per usarlo su un altro computer o per non perderlo se cancelli i dati del browser.</p>
+    <div class="sezione">
+      <h2>Archivio corrispondenze <span class="nr-tenue nota" id="vaultCount"></span></h2>
+      <p class="nr-tenue nota">L'archivio è cifrato con la tua password (AES-256) e salvato solo in questo browser. Fai un backup per usarlo su un altro computer o per non perderlo se cancelli i dati del browser.</p>
       <div class="row">
-        <button class="sec" id="btnExport">Esporta backup cifrato</button>
-        <button class="sec" id="btnImport">Importa / unisci backup</button>
+        <button class="nr-bottone" id="btnExport">Esporta backup cifrato</button>
+        <button class="nr-bottone" id="btnImport">Importa / unisci backup</button>
         <input type="file" id="fImport" accept=".json" class="hidden">
-        <span class="sp" style="flex:1"></span>
-        <button class="danger" id="btnWipe">Elimina archivio da questo browser</button>
+        <span class="spazio"></span>
+        <button class="nr-bottone grave" id="btnWipe">Elimina archivio da questo browser</button>
       </div>
-      <div id="vaultMsg"></div>
+      <div id="vaultMsg" role="status"></div>
       <h3>Aggiungi studente</h3>
-      <div class="row">
-        <input type="text" id="addLast" placeholder="Cognome" style="flex:1;min-width:150px">
-        <input type="text" id="addFirst" placeholder="Nome" style="flex:1;min-width:150px">
-        <button id="btnAdd">Aggiungi</button>
+      <div class="row aggiungi">
+        <label class="nr-campo">Cognome <input type="text" id="addLast"></label>
+        <label class="nr-campo">Nome <input type="text" id="addFirst"></label>
+        <button class="nr-bottone primario" id="btnAdd">Aggiungi</button>
       </div>
       <h3>Elenco</h3>
-      <input type="text" id="vaultFilter" placeholder="Cerca per nome o codice…">
-      <div style="max-height:460px;overflow:auto;margin-top:8px">
-        <table class="t"><thead><tr><th>Codice</th><th>Valore originale</th><th>Tipo</th><th></th></tr></thead><tbody id="vaultBody"></tbody></table>
+      <label class="nr-campo">Cerca per nome o codice <input type="text" id="vaultFilter"></label>
+      <div class="scroll">
+        <table class="nr-tabella voci"><thead><tr><th>Codice</th><th>Valore originale</th><th>Tipo</th><th></th></tr></thead><tbody id="vaultBody"></tbody></table>
       </div>
     </div>
   </div>
 
   <!-- ---- GUIDA ---- -->
   <div id="tab-help" class="hidden">
-    <div class="card">
+    <div class="sezione">
       <h2>Come funziona</h2>
       <ol>
         <li><b>Accedi</b> sempre con la stessa password: da essa derivano i codici, lo spostamento delle date e la cifratura dell'archivio.</li>
@@ -889,11 +880,17 @@ function residualCheck(text){
    UI
    ===================================================================== */
 const $=id=>document.getElementById(id);
-function msg(el,cls,html){$(el).innerHTML=html?`<div class="msg ${cls}">${html}</div>`:"";}
+/* Icone al tratto dell'immagine coordinata (griglia 24 × 24) */
+const icona=d=>`<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICO_TOGLI=icona("M6 6l12 12M18 6 6 18");
+const ESITO={ok:"riuscito",warn:"attenzione",err:"errore",info:""};
+/* Un solo bottone principale per schermata: passa dall'uno all'altro */
+function principale(id,altro){$(id).classList.add("primario");$(altro).classList.remove("primario");}
+function msg(el,cls,html){$(el).innerHTML=html?`<div class="nr-messaggio ${ESITO[cls]}">${html}</div>`:"";}
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function updateHeader(){
   if(!vault){$("hdrStatus").textContent="Bloccato";$("btnLock").classList.add("hidden");return;}
-  $("hdrStatus").textContent="🔓 Archivio "+VID.slice(0,6)+" · "+Object.keys(vault.persons).length+" studenti";
+  $("hdrStatus").textContent="Archivio "+VID.slice(0,6)+" · "+Object.keys(vault.persons).length+" studenti";
   $("btnLock").classList.remove("hidden");
 }
 function download(blob,name){
@@ -902,7 +899,7 @@ function download(blob,name){
 }
 async function copyText(t,btn){
   try{await navigator.clipboard.writeText(t);}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
-  const o=btn.textContent; btn.textContent="Copiato ✓"; setTimeout(()=>btn.textContent=o,1400);
+  const o=btn.textContent; btn.textContent="Copiato"; setTimeout(()=>btn.textContent=o,1400);
 }
 
 /* ---------- login ---------- */
@@ -920,21 +917,21 @@ async function doLogin(){
       unlock(k,v);
     }else{
       pendingKeys={k,pw};
-      $("newVaultBox").classList.remove("hidden"); $("btnCreate").classList.remove("hidden");
+      $("newVaultBox").classList.remove("hidden"); $("btnCreate").classList.remove("hidden");principale("btnCreate","btnLogin");
       msg("loginMsg","",""); $("pw2").focus();
     }
-  }catch(e){msg("loginMsg","err","Impossibile aprire l'archivio: "+escH(e.message||e));}
+  }catch(e){msg("loginMsg","err","L'archivio non si apre ("+escH(e.message||e)+"). Ricarica la pagina e riprova; se succede ancora, importa un backup.");}
   finally{$("btnLogin").disabled=false;}
 }
 async function doCreate(){
   if(!pendingKeys||$("pw").value!==pendingKeys.pw){msg("loginMsg","err","La password è cambiata: premi di nuovo Accedi.");return;}
-  if($("pw2").value!==pendingKeys.pw){msg("loginMsg","err","Le due password non coincidono.");return;}
+  if($("pw2").value!==pendingKeys.pw){msg("loginMsg","err","Le due password non coincidono: scrivile di nuovo.");return;}
   if(pendingKeys.pw.length<8){msg("loginMsg","err","Usa una password di almeno 8 caratteri.");return;}
   unlock(pendingKeys.k,emptyVault()); await saveVault();
 }
 function unlock(k,v){
   K1=k.k1;AESK=k.aes;VID=k.vid;vault=v;reindex();permCache.clear();pendingKeys=null;
-  $("pw").value="";$("pw2").value="";$("newVaultBox").classList.add("hidden");$("btnCreate").classList.add("hidden");msg("loginMsg","","");
+  $("pw").value="";$("pw2").value="";$("newVaultBox").classList.add("hidden");$("btnCreate").classList.add("hidden");principale("btnLogin","btnCreate");msg("loginMsg","","");
   $("vLogin").classList.add("hidden");$("vApp").classList.remove("hidden");
   updateHeader(); renderVault(); touch();
 }
@@ -942,6 +939,7 @@ function lock(){
   K1=null;AESK=null;VID=null;vault=null;idx=null;matchers=null;permCache.clear();
   anonOut=null;deOut=null;
   for(const id of ["anonRes","deRes"]) $(id).classList.add("hidden");
+  principale("btnAnon","btnAnonDl");principale("btnDe","btnDeDl");
   for(const id of ["taAnonText","taRoster","taDeText"]) $(id).value="";
   for(const id of ["anonPrev","dePrev"]) $(id).textContent="";
   fileAnon=null;fileDe=null;$("anonFileName").textContent="";$("deFileName").textContent="";
@@ -963,12 +961,12 @@ $("fImportLogin").onchange=async e=>{
     if(localStorage.getItem(LS_PREFIX+j.id)&&!confirm("Su questo browser esiste già un archivio per la stessa password. Sostituirlo con il backup? (Per unire invece, accedi e usa Archivio → Importa)")) return;
     localStorage.setItem(LS_PREFIX+j.id,JSON.stringify({iv:j.iv,ct:j.ct}));
     msg("loginMsg","ok","Backup importato. Ora accedi con la password con cui era stato creato.");
-  }catch(err){msg("loginMsg","err","Importazione non riuscita: "+escH(err.message));}
+  }catch(err){msg("loginMsg","err","Il backup non è stato importato: "+escH(err.message)+". Scegli un file .json esportato da questo programma con la stessa password.");}
 };
 
 /* ---------- tab ---------- */
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tab").forEach(x=>x===b?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));
   for(const t of ["anon","deanon","vault","help"]) $("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab);
   if(b.dataset.tab==="vault") renderVault();
 });
@@ -977,14 +975,14 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
 let fileAnon=null, fileDe=null, anonOut=null, deOut=null;
 function setupDrop(dropId,inputId,nameId,setter){
   const d=$(dropId), inp=$(inputId);
-  d.onclick=()=>inp.click();
-  inp.onchange=()=>{if(inp.files[0]){setter(inp.files[0]);$(nameId).textContent="📄 "+inp.files[0].name;} inp.value="";};
+  d.onclick=()=>inp.click(); d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click();}};
+  inp.onchange=()=>{if(inp.files[0]){setter(inp.files[0]);$(nameId).textContent=""+inp.files[0].name;} inp.value="";};
   d.ondragover=e=>{e.preventDefault();d.classList.add("over");};
   d.ondragleave=()=>d.classList.remove("over");
-  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");const f=e.dataTransfer.files[0];if(f){setter(f);$(nameId).textContent="📄 "+f.name;}};
+  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");const f=e.dataTransfer.files[0];if(f){setter(f);$(nameId).textContent=""+f.name;}};
 }
-setupDrop("dropAnon","fAnon","anonFileName",f=>fileAnon=f);
-setupDrop("dropDe","fDe","deFileName",f=>fileDe=f);
+setupDrop("dropAnon","fAnon","anonFileName",f=>{fileAnon=f;principale("btnAnon","btnAnonDl");});
+setupDrop("dropDe","fDe","deFileName",f=>{fileDe=f;principale("btnDe","btnDeDl");});
 const extOf=n=>(n.match(/\.([^.]+)$/)||[,""])[1].toLowerCase();
 const MIME={docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"};
 
@@ -1035,17 +1033,17 @@ $("btnAnon").onclick=async()=>{
     $("anonReport").innerHTML=report.map(x=>"<li>"+escH(x)+"</li>").join("");
     const res=residualCheck(r.preview+"\n"+safeBase);
     let w="";
-    if(res.names.length) w+=`<div class="msg warn">⚠️ Possibili nomi rimasti nel testo (controlla l'anteprima): ${res.names.slice(0,30).map(n=>`<span class="chip">${escH(n)}</span>`).join(" ")}</div>`;
-    if(res.cf.length) w+=`<div class="msg warn">⚠️ Codici fiscali ancora presenti: ${res.cf.length}</div>`;
-    if(res.em.length) w+=`<div class="msg warn">⚠️ E-mail ancora presenti: ${res.em.length}</div>`;
-    if(!ST.names&&!ST.lone) w+=`<div class="msg warn">Nessun nominativo trovato. Se il documento contiene nomi, aggiungili nel campo «Nominativi da cercare in più» oppure carica prima l'elenco della classe.</div>`;
-    if(!w) w='<div class="msg ok">✓ Nessun residuo noto rilevato.</div>';
+    if(res.names.length) w+=`<div class="nr-messaggio attenzione">Possibili nomi rimasti nel testo (controlla l'anteprima): ${res.names.slice(0,30).map(n=>`<span class="chip">${escH(n)}</span>`).join(" ")}</div>`;
+    if(res.cf.length) w+=`<div class="nr-messaggio attenzione">Codici fiscali ancora presenti: ${res.cf.length}</div>`;
+    if(res.em.length) w+=`<div class="nr-messaggio attenzione">E-mail ancora presenti: ${res.em.length}</div>`;
+    if(!ST.names&&!ST.lone) w+=`<div class="nr-messaggio attenzione">Nessun nominativo trovato. Se il documento contiene nomi, aggiungili nel campo «Nominativi da cercare in più» oppure carica prima l'elenco della classe.</div>`;
+    if(!w) w='<div class="nr-messaggio riuscito">Nessun residuo noto rilevato.</div>';
     $("anonWarn").innerHTML=w;
     $("anonPrev").textContent=r.preview.length>20000?r.preview.slice(0,20000)+"\n…":r.preview;
     $("llmPrompt").textContent=LLM_PROMPT;
-    $("anonRes").classList.remove("hidden"); msg("anonMsg","","");
+    $("anonRes").classList.remove("hidden");principale("btnAnonDl","btnAnon"); msg("anonMsg","","");
     renderVault();
-  }catch(e){console.error(e);msg("anonMsg","err","Errore: "+escH(e.message||e));}
+  }catch(e){console.error(e);msg("anonMsg","err","Il documento non è stato elaborato ("+escH(e.message||e)+"). Controlla che il file si apra e non sia protetto da password, poi riprova.");}
   finally{$("btnAnon").disabled=false;}
 };
 $("btnAnonDl").onclick=()=>anonOut&&download(anonOut.blob,anonOut.name);
@@ -1073,13 +1071,13 @@ $("btnDe").onclick=async()=>{
     deOut={blob:r.blob,name:base.replace(/_ANON$/i,"")+"_RIPRISTINATO."+r.ext,text:r.preview};
     $("deStats").innerHTML=statHtml([["codici ripristinati",ST.restored],["date ripristinate",ST.datesBack]]);
     let w="";
-    if(ST.unknown.size) w+=`<div class="msg warn">⚠️ Codici non presenti in questo archivio (forse creati con un'altra password o alterati dall'LLM): ${[...ST.unknown].slice(0,30).map(c=>`<span class="chip mono">${escH(c)}</span>`).join(" ")}</div>`;
-    if(!ST.restored) w+=`<div class="msg warn">Nessun codice riconosciuto nel documento.</div>`;
-    if(report.length) w+=`<div class="msg info">${report.map(escH).join("<br>")}</div>`;
+    if(ST.unknown.size) w+=`<div class="nr-messaggio attenzione">Codici non presenti in questo archivio (forse creati con un'altra password o alterati dall'LLM): ${[...ST.unknown].slice(0,30).map(c=>`<span class="chip mono">${escH(c)}</span>`).join(" ")}</div>`;
+    if(!ST.restored) w+=`<div class="nr-messaggio attenzione">Nessun codice riconosciuto nel documento.</div>`;
+    if(report.length) w+=`<div class="nr-messaggio">${report.map(escH).join("<br>")}</div>`;
     $("deWarn").innerHTML=w;
     $("dePrev").textContent=r.preview.length>20000?r.preview.slice(0,20000)+"\n…":r.preview;
-    $("deRes").classList.remove("hidden"); msg("deMsg","","");
-  }catch(e){console.error(e);msg("deMsg","err","Errore: "+escH(e.message||e));}
+    $("deRes").classList.remove("hidden");principale("btnDeDl","btnDe"); msg("deMsg","","");
+  }catch(e){console.error(e);msg("deMsg","err","Il documento non è stato elaborato ("+escH(e.message||e)+"). Controlla che il file si apra e non sia protetto da password, poi riprova.");}
   finally{$("btnDe").disabled=false;}
 };
 $("btnDeDl").onclick=()=>deOut&&download(deOut.blob,deOut.name);
@@ -1097,7 +1095,7 @@ function renderVault(){
   rows.sort((a,b)=>a[2].localeCompare(b[2])||a[1].localeCompare(b[1]));
   const f=q?rows.filter(r=>(r[0]+" "+r[1]).toLowerCase().includes(q)):rows;
   $("vaultCount").textContent="("+rows.length+" voci)";
-  $("vaultBody").innerHTML=f.slice(0,1000).map(r=>`<tr><td class="mono">${escH(r[0])}</td><td>${escH(r[1])}</td><td class="muted">${r[2]}</td><td><button class="sec" data-del="${escH(r[0])}" style="padding:3px 9px">✕</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Archivio vuoto</td></tr>';
+  $("vaultBody").innerHTML=f.slice(0,1000).map(r=>`<tr><td class="mono">${escH(r[0])}</td><td>${escH(r[1])}</td><td class="nr-tenue nota">${r[2]}</td><td><button class="nr-bottone mini" data-del="${escH(r[0])}" title="Elimina la voce" aria-label="Elimina la voce">${ICO_TOGLI}</button></td></tr>`).join("")||'<tr><td colspan="4" class="nr-tenue nota">Archivio vuoto</td></tr>';
 }
 $("vaultFilter").oninput=renderVault;
 $("vaultBody").onclick=async e=>{
@@ -1127,7 +1125,7 @@ $("fImport").onchange=async e=>{
     const v=await decryptVault(j); let n=0;
     for(const k of ["persons","tokens","items"]) for(const [c,x] of Object.entries(v[k]||{})) if(!vault.persons[c]&&!vault.tokens[c]&&!vault.items[c]){vault[k][c]=x;n++;}
     reindex(); await saveVault(); renderVault(); msg("vaultMsg","ok","Unite "+n+" nuove voci.");
-  }catch(err){msg("vaultMsg","err","Importazione non riuscita: "+escH(err.message));}
+  }catch(err){msg("vaultMsg","err","Il backup non è stato importato: "+escH(err.message)+". Scegli un file .json esportato da questo programma con la stessa password.");}
 };
 $("btnWipe").onclick=()=>{
   if(!confirm("Eliminare definitivamente l'archivio da questo browser? Senza un backup, i documenti anonimizzati non potranno più essere ripristinati.")) return;
