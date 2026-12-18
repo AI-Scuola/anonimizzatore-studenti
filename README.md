@@ -1,5 +1,7 @@
 # Anonimizzatore Dati Studenti
 
+**Autori:** Enrico Bassi e Liceo Norberto Rosa
+
 Scarica [lo ZIP](https://github.com/AI-Scuola/anonimizzatore-studenti/archive/refs/heads/main.zip) ed estrailo.
 
 Un unico file, `Anonimizzatore_Studenti.html`: si apre con doppio clic in Chrome, Edge o Firefox.

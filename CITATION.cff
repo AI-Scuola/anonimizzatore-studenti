@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Se usi o riprendi questo software, cita gli autori come indicato qui."
+type: software
+title: "Anonimizzatore Dati Studenti"
+abstract: "Sostituisce nomi e date degli studenti con codici, per usare un'AI senza condividere i dati, e poi li ripristina. Funziona offline."
+authors:
+  - given-names: Enrico
+    family-names: Bassi
+  - name: "Liceo Norberto Rosa"
+repository-code: "https://github.com/AI-Scuola/anonimizzatore-studenti"
+license: EUPL-1.2
