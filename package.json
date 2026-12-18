@@ -1,4 +1,6 @@
 {
+  "license": "EUPL-1.2",
+  "author": "Enrico Bassi e Liceo Norberto Rosa",
   "dependencies": {
     "docx": "^9.16.1",
     "exceljs": "^4.4.0"
